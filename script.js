@@ -100,7 +100,7 @@ function resetGame() {
 }
 
 function getStats() {
-    let b = 5 + (g.lv * 4.0);
+    let b = 5 + (g.lv * 3.5);
     if(g.awakening) b *= 1.5;
     const a = g.axis;
     return {
@@ -113,10 +113,10 @@ function clamp(v, min, max) {
     return Math.max(min, Math.min(max, v));
 }
 function getEnemySoulStats(enemy) {
-    const base = 5 + (enemy.lv * 4.0);
+    const base = 5 + (enemy.lv * 3.5);
     const stats = { STR: base, INT: base, VIT: base, AGI: base, DEX: base, MND: base };
-    if(stats[enemy.affinity] !== undefined) stats[enemy.affinity] = Math.floor(stats[enemy.affinity] * 1.35);
-    if(stats[enemy.attackStat] !== undefined) stats[enemy.attackStat] = Math.floor(stats[enemy.attackStat] * 1.2);
+    if(stats[enemy.affinity] !== undefined) stats[enemy.affinity] = Math.floor(stats[enemy.affinity] * 1.25);
+    if(stats[enemy.attackStat] !== undefined) stats[enemy.attackStat] = Math.floor(stats[enemy.attackStat] * 1.15);
     stats.VIT = Math.max(1, Math.floor(stats.VIT * (enemy.hpMod || 1)));
     stats.MND = Math.max(1, Math.floor(stats.MND * (enemy.defMod || 1)));
     stats.STR = Math.max(1, Math.floor(stats.STR * (enemy.mDefMod || 1)));
@@ -126,23 +126,23 @@ function getEnemySoulStats(enemy) {
     return stats;
 }
 function getDefenseRate(stat, defenseCut=0) {
-    return clamp((stat / 200) * (1 - defenseCut), 0, 0.8);
+    return clamp((stat / 210) * (1 - defenseCut), 0, 0.8);
 }
 function getVitCut(vit) {
-    return clamp(vit * 0.002, 0, 0.4);
+    return clamp(vit * 0.0018, 0, 0.4);
 }
 function getCritChance(attackerDex, defenderDex, bonus=0) {
-    return clamp(0.05 + bonus + ((attackerDex - defenderDex) * 0.02), 0.05, 1.0);
+    return clamp(0.05 + bonus + ((attackerDex - defenderDex) * 0.015), 0.05, 1.0);
 }
 function getDefenseCutRate(attackerDex, defenderDex) {
-    return clamp(0.50 + ((attackerDex - defenderDex) * 0.01), 0.50, 1.0);
+    return clamp(0.50 + ((attackerDex - defenderDex) * 0.008), 0.50, 1.0);
 }
 function applyCrossDefense(raw, defenseStat, vitStat, defenseCut=0) {
     const afterDefense = raw * (1 - getDefenseRate(defenseStat, defenseCut));
     return Math.max(1, Math.floor(afterDefense * (1 - getVitCut(vitStat))));
 }
 function getPhysicalHitChance(acc, attackerAgi, defenderAgi, cap) {
-    let chance = clamp(acc + ((attackerAgi - defenderAgi) * 0.025), 0.05, 1.0);
+    let chance = clamp(acc + ((attackerAgi - defenderAgi) * 0.02), 0.05, 1.0);
     if(cap !== undefined) chance = Math.min(chance, cap);
     return chance;
 }
@@ -862,4 +862,5 @@ window.onload = () => {
     if(localStorage.getItem(SAVE_KEY)) loadGame();
     else updateUI();
 };
+
 
