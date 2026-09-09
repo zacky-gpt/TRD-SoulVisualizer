@@ -56,7 +56,7 @@ function buildCreateForm() {
       sliders +=
         '<div class="slider-row ax-' + key + '">' +
         '<span class="sl-pole low ' + UI.sc(info.lowKey) + '">' + info.low + '</span>' +
-        '<input type="range" min="0" max="100" step="1" value="' + preset.axes[key] +
+        '<input type="range" aria-label="魂' + (i + 1) + ' ' + info.lowKey + 'と' + info.highKey + 'の配分" min="0" max="100" step="1" value="' + preset.axes[key] +
         '" id="cr-' + key + '-' + i + '" data-i="' + i + '" class="axis-slider">' +
         '<span class="sl-pole high ' + UI.sc(info.highKey) + '">' + info.high + '</span>' +
         '<span class="sl-val"><em>' + key + '</em>' +
@@ -66,8 +66,8 @@ function buildCreateForm() {
     row.innerHTML =
       '<div class="create-head">' +
       '<span class="create-no">' + (i + 1) + '</span>' +
-      '<input type="text" id="cr-name-' + i + '" value="' + d.name + '" maxlength="10">' +
-      '<select id="cr-row-' + i + '">' +
+      '<input type="text" aria-label="魂' + (i + 1) + 'の名前" id="cr-name-' + i + '" value="' + d.name + '" maxlength="10">' +
+      '<select aria-label="魂' + (i + 1) + 'の隊列" id="cr-row-' + i + '">' +
       '<option value="front"' + (d.row === 'front' ? ' selected' : '') + '>前衛</option>' +
       '<option value="back"' + (d.row === 'back' ? ' selected' : '') + '>後衛</option></select>' +
       '<span class="preset-group">' + presetBtns + '</span>' +
@@ -102,6 +102,12 @@ function readCreateAxes(i) {
 
 function updateCreatePreview(i) {
   const axes = readCreateAxes(i);
+  for (const btn of document.querySelectorAll('.preset-btn[data-i="' + i + '"]')) {
+    const preset = DATA.PRESETS.find(p => p.id === btn.dataset.p);
+    const selected = ['T', 'D', 'R'].every(key => axes[key] === preset.axes[key]);
+    btn.classList.toggle('selected', selected);
+    btn.setAttribute('aria-pressed', String(selected));
+  }
   for (const key of ['T', 'D', 'R']) UI.$('cr-val-' + key + '-' + i).textContent = axes[key];
   const ch = { level: 1, axes, race: 'human', job: 'novice' };
   const s = Logic.calcStats(ch);

@@ -10,6 +10,7 @@ UI.$ = (id) => document.getElementById(id);
 UI.show = function (screenId) {
   for (const s of document.querySelectorAll('.screen')) s.classList.remove('active');
   UI.$(screenId).classList.add('active');
+  window.scrollTo(0, 0);
 };
 
 // CSSが探索/戦闘の配置を切り替えられるよう、ゲーム画面にフェーズを付ける。
@@ -18,6 +19,8 @@ UI.setGamePhase = function (phase) {
   screen.classList.toggle('is-battle', phase === 'battle');
   screen.classList.toggle('is-explore', phase === 'explore');
   screen.dataset.phase = phase;
+  UI.$('scene-mode').textContent = phase === 'battle' ? 'ENCOUNTER' : 'EXPLORATION';
+  UI.$('scene-status').textContent = phase === 'battle' ? '◇ 戦闘中' : '◇ 探索中';
 };
 
 // ---- ログ ----
@@ -38,6 +41,9 @@ UI.renderHeader = function (g) {
   UI.$('hd-life').className = g.life <= 10 ? 'danger' : '';
   UI.$('hd-explore').textContent = g.exploreCount;
   UI.$('hd-stairs').textContent = g.stairsFound ? '発見済' : '未発見';
+  UI.$('scene-depth').textContent = 'DEPTH / ' + String(g.floor).padStart(2, '0');
+  UI.$('scene-title').textContent = g.floor === 1 ? '深淵への入口' : '地下' + g.floor + '階の迷宮';
+  UI.$('scene-description').textContent = g.stairsFound ? '下層へ続く階段を見つけた。進むかどうかは、あなた次第。' : '静寂の奥に、まだ見ぬ道が続いている。';
 };
 
 // ---- パーティパネル ----
@@ -62,6 +68,7 @@ UI.renderParty = function (g, activeIdx) {
     const hpPct = Math.max(0, ch.hp / ch.maxhp * 100);
     const mpPct = Math.max(0, ch.mp / ch.maxmp * 100);
     card.innerHTML =
+      '<div class="soul-emblem" aria-hidden="true">' + UI.soulEmblem(ch.axes) + '</div>' +
       (targeted.has(i) ? '<div class="target-warn">⚠ 狙われている！</div>' : '') +
       '<div class="m-head">' +
       '<span class="m-name">' + UI.esc(ch.name) + '</span>' +
@@ -87,6 +94,14 @@ UI.renderParty = function (g, activeIdx) {
 
 // ステータス名 → 色クラス (CSS の --c-* と対応)
 UI.sc = (statKey) => 's-' + statKey.toLowerCase();
+
+// 魂の座標を反映する紋章。人数やジョブを固定しない純粋な装飾。
+UI.soulEmblem = function (axes) {
+  const color = axes.T > 60 ? '#dfad78' : axes.T < 40 ? '#9abde0' : '#85c8b5';
+  return '<svg viewBox="0 0 80 80" fill="none"><circle cx="40" cy="40" r="33" stroke="' + color + '" opacity=".25"/>' +
+    '<path d="M40 5 70 22v36L40 75 10 58V22Z M40 14 62 27v26L40 66 18 53V27Z M40 5v70M10 22l60 36M70 22 10 58" stroke="' + color + '" opacity=".5"/>' +
+    '<path d="M40 21 51 40 40 59 29 40Z" fill="' + color + '" fill-opacity=".2" stroke="' + color + '"/><circle cx="40" cy="40" r="4" fill="' + color + '"/></svg>';
+};
 
 // 3軸を「左極 ⇔ 右極」のバーで可視化 (数値だけでは意味が伝わらないため)
 UI.axisBars = function (axes) {
@@ -132,10 +147,10 @@ UI.renderEnemies = function (g) {
     el.className = 'enemy' + (e.hp <= 0 ? ' dead' : '') + (e.boss ? ' boss' : '') +
       (e.charging && e.hp > 0 ? ' charging' : '');
     const pct = Math.max(0, e.hp / e.maxhp * 100);
-    const art = DATA.ART[e.id] || '';
+    const art = UI.enemyArt(e.id);
     const trait = (DATA.ENEMIES[e.id] && DATA.ENEMIES[e.id].trait) || '';
     el.innerHTML =
-      '<div class="e-art"><svg viewBox="0 0 64 64" aria-hidden="true">' + art + '</svg>' +
+      '<div class="e-art">' + art +
       (e.hp <= 0 ? '<div class="e-defeated">✕</div>' : '') + '</div>' +
       '<div class="e-icons">' + UI.enemyIcons(e) + '</div>' +
       '<div class="e-name">' + e.name + '</div>' +
@@ -146,6 +161,17 @@ UI.renderEnemies = function (g) {
     el.dataset.enemy = i;
     area.appendChild(el);
   });
+};
+
+// 4×2 のアトラスをSVGの表示範囲で切り出す。未知の敵は既存のSVGへフォールバック。
+UI.enemyArt = function (id) {
+  const ids = ['slime', 'bat', 'skeleton', 'magician', 'golem', 'bee', 'overlord', 'dungeonlord'];
+  const index = ids.indexOf(id);
+  if (index < 0) return '<svg viewBox="0 0 64 64" aria-hidden="true">' + (DATA.ART[id] || '') + '</svg>';
+  const x = (index % 4) * 384, y = Math.floor(index / 4) * 512;
+  return '<svg class="enemy-illustration" viewBox="0 0 384 512" aria-hidden="true">' +
+    '<svg width="384" height="512" viewBox="' + x + ' ' + y + ' 384 512" overflow="hidden">' +
+    '<image href="assets/bestiary.png" width="1536" height="1024"/></svg></svg>';
 };
 
 // 状態表示アイコン列 (現状はタメのみ。状態異常を追加する場合はここに足す)

@@ -1,0 +1,991 @@
+/* Abyss art direction — presentation only; base layout and mechanics remain in their own files. */
+:root {
+  --bg:#080f11;
+  --panel:#101c1f;
+  --panel2:#18282b;
+  --border:#324144;
+  --text:#e4e4d9;
+  --dim:#9cadaa;
+  --neon:#9bd6c3;
+  --neon2:#c3b8dc;
+  --gold:#d9bd83;
+  --good:#8cc39b;
+  --bad:#f0867d;
+  --hp:#c1756c;
+  --mp:#709fac;
+  --serif:Georgia,'Yu Mincho','Hiragino Mincho ProN',serif
+}
+body {
+  background:radial-gradient(ellipse at 50% 0,#1b3030 0,transparent 60%),#080f11;
+  line-height:1.6;
+  color-scheme:dark
+}
+button,input,select {
+  font:inherit
+}
+button {
+  touch-action:manipulation
+}
+button:disabled {
+  cursor:not-allowed
+}
+.screen.active {
+  animation:screen-reveal .55s ease both
+}
+@keyframes screen-reveal {
+  from {
+    opacity:0;
+    transform:translateY(6px)
+  }
+  to {
+    opacity:1;
+    transform:none
+  }
+}
+.eyebrow {
+  font-size:10px;
+  letter-spacing:3px;
+  color:var(--gold);
+  font-weight:600
+}
+.brand-mark {
+  font-size:26px;
+  color:var(--gold);
+  vertical-align:middle;
+  margin-right:12px
+}
+#screen-title {
+  position:relative;
+  isolation:isolate;
+  min-height:100svh;
+  text-align:left;
+  padding:0 7%;
+  overflow:hidden;
+  background:linear-gradient(90deg,rgba(4,12,14,.87),rgba(4,12,14,.48) 45%,rgba(4,12,14,.08) 75%),linear-gradient(0deg,#080f11,transparent 32%),url('../assets/abyss-gate.png') center 56%/cover
+}
+#screen-title:after {
+  content:'';
+  position:absolute;
+  inset:18px;
+  border:1px solid #bda37630;
+  pointer-events:none;
+  z-index:-1
+}
+.title-topline {
+  display:flex;
+  align-items:center;
+  letter-spacing:3px;
+  font-size:11px;
+  padding-top:32px;
+  color:#d5d9ce
+}
+.edition {
+  margin-left:auto;
+  font-size:10px;
+  color:#b0b8aa
+}
+.title-content {
+  max-width:600px;
+  padding:clamp(64px,12vh,140px) 0 80px
+}
+.title-main {
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(58px,7.8vw,112px);
+  letter-spacing:2px;
+  line-height:1.1;
+  color:#eee7d3;
+  text-shadow:0 3px 35px #000;
+  margin:19px 0
+}
+.title-main span {
+  color:#b9a47f;
+  font-size:.66em;
+  vertical-align:12%
+}
+.title-sub {
+  font-family:var(--serif);
+  font-size:21px;
+  letter-spacing:8px;
+  color:#e0d2b0;
+  margin:16px 0 22px
+}
+.title-rule {
+  width:270px;
+  height:20px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  color:var(--gold)
+}
+.title-rule:before,.title-rule:after {
+  content:'';
+  height:1px;
+  background:#a18e6266;
+  flex:1
+}
+.title-story {
+  color:#b8c6bf;
+  line-height:2.2;
+  font-size:14px;
+  margin:23px 0 30px;
+  letter-spacing:1px
+}
+.title-btn {
+  width:300px;
+  max-width:100%;
+  border-radius:2px;
+  margin:12px 0;
+  padding:16px 22px;
+  border-color:#a9916266;
+  background:#102326bb;
+  font-size:14px;
+  letter-spacing:1px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between
+}
+.title-btn span {
+  color:var(--gold);
+  font-size:20px
+}
+.title-btn:hover:not(:disabled) {
+  border-color:#dcc28a;
+  background:#24413f;
+  box-shadow:0 0 25px #a1d4b719;
+  transform:translateY(-2px)
+}
+#btn-newgame,#btn-start {
+  background:linear-gradient(110deg,#c6aa72,#e0c997);
+  color:#182122;
+  border-color:#e0c997;
+  font-weight:600
+}
+#btn-newgame span {
+  color:#233632
+}
+#btn-newgame:hover,#btn-start:hover {
+  background:#ebd7ac
+}
+.title-caption {
+  font-size:9px;
+  letter-spacing:2.7px;
+  color:#9eaaa1;
+  margin:23px 0
+}
+.title-footer {
+  position:absolute;
+  bottom:30px;
+  left:7%;
+  right:7%;
+  display:flex;
+  justify-content:space-between;
+  color:#a6b2a9;
+  font-size:10px;
+  letter-spacing:2px
+}
+#screen-create {
+  max-width:1100px;
+  padding:45px 28px;
+  background:linear-gradient(#081315de,#081315f5),url('../assets/abyss-gate.png') center/cover
+}
+.create-note {
+  max-width:880px;
+  line-height:1.9;
+  margin:14px 0 28px
+}
+#screen-create h2 {
+  font-family:var(--serif);
+  font-size:32px;
+  font-weight:400;
+  color:#e8dfca;
+  margin-top:8px
+}
+.create-row {
+  padding:20px 24px;
+  border-radius:3px;
+  background:linear-gradient(120deg,#17272beb,#0f191deb);
+  border-color:#82744c66;
+  box-shadow:0 8px 20px #0003
+}
+.create-no {
+  font-family:var(--serif);
+  font-size:28px;
+  color:var(--gold);
+  width:28px
+}
+.create-head {
+  gap:12px
+}
+.create-row input[type=text] {
+  font-family:var(--serif);
+  font-size:18px
+}
+.create-row input[type=text],.create-row select {
+  border-radius:2px;
+  background:#0c191c
+}
+.preset-btn {
+  border-radius:2px;
+  font-size:12px;
+  padding:5px 10px
+}
+.slider-box {
+  margin:22px 0 18px
+}
+.slider-row {
+  margin-bottom:13px
+}
+.create-preview {
+  border-top:1px solid #a38d6233;
+  padding-top:12px
+}
+#btn-start {
+  margin:26px auto 0;
+  justify-content:center
+}
+#screen-game {
+  max-width:1260px;
+  padding:22px 32px 35px
+}
+.game-masthead {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:16px
+}
+.game-brand {
+  font-family:var(--serif);
+  letter-spacing:2px;
+  color:#e4d5b6;
+  font-size:22px
+}
+.game-brand small {
+  font-family:'Yu Gothic UI',sans-serif;
+  font-size:10px;
+  letter-spacing:2px;
+  color:var(--dim);
+  margin-left:14px
+}
+#header {
+  border-radius:2px;
+  border-color:#99825655;
+  background:linear-gradient(100deg,#1c2b2c,#0e1a1d);
+  padding:11px 20px;
+  gap:0;
+  margin:0 0 13px
+}
+#header .h-item {
+  padding:0 25px;
+  border-right:1px solid #ffffff12
+}
+#header .h-item:first-child {
+  padding-left:0
+}
+#header .h-item:last-child {
+  border:0
+}
+#header #hd-floor {
+  font-family:var(--serif);
+  font-size:27px;
+  color:var(--gold)
+}
+#dungeon-scene {
+  position:relative;
+  isolation:isolate;
+  min-height:290px;
+  border:1px solid #927c505c;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  background:linear-gradient(90deg,#07101288,transparent 75%),linear-gradient(0deg,#071012dd,transparent 60%),url('../assets/abyss-gate.png') center 58%/cover;
+  box-shadow:inset 0 0 65px #0008;
+  overflow:hidden
+}
+#dungeon-scene:after {
+  content:'';
+  position:absolute;
+  inset:7px;
+  border:1px solid #cbbb8423;
+  pointer-events:none;
+  z-index:-1
+}
+.scene-top,.scene-bottom {
+  position:absolute;
+  left:24px;
+  right:24px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  letter-spacing:2px;
+  font-size:9px;
+  color:#c0c5b7
+}
+.scene-top {
+  top:18px
+}
+.scene-top span:first-child {
+  color:#c9b180
+}
+.scene-bottom {
+  bottom:15px;
+  font-size:9px
+}
+.scene-bottom span:first-child {
+  color:#b4d7c3;
+  font-size:11px;
+  letter-spacing:1px
+}
+.scene-intro {
+  padding:55px 40px
+}
+.scene-intro h2 {
+  font:30px var(--serif);
+  letter-spacing:4px;
+  margin:14px 0;
+  color:#e9e4d3
+}
+.scene-intro p {
+  color:#bccac2;
+  font-size:12px;
+  letter-spacing:1px
+}
+.scene-intro .eyebrow {
+  font-size:9px
+}
+.section-label {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:17px 0 7px;
+  font-size:11px;
+  letter-spacing:2px;
+  color:#c0b696
+}
+.section-label span:last-child {
+  font-size:9px;
+  color:#81938e
+}
+#log {
+  height:104px;
+  padding:12px 18px;
+  border-radius:2px;
+  border-color:#7f795033;
+  background:linear-gradient(100deg,#101b1ed9,#0b1316);
+  font-size:12px;
+  margin-bottom:0;
+  scrollbar-width:thin
+}
+.log-line {
+  padding:1px 0
+}
+.log-line:before {
+  content:'·';
+  color:#706c52;
+  margin-right:10px
+}
+#party {
+  gap:13px;
+  margin-bottom:16px
+}
+.member {
+  position:relative;
+  overflow:hidden;
+  min-width:240px;
+  padding:17px 19px;
+  border-radius:3px;
+  border-color:#85755066;
+  background:linear-gradient(125deg,#1b2b2ee8,#111b1ef5);
+  box-shadow:0 8px 20px #0002
+}
+.soul-emblem {
+  position:absolute;
+  right:10px;
+  top:5px;
+  width:88px;
+  height:88px;
+  opacity:.38;
+  pointer-events:none
+}
+.soul-emblem svg {
+  width:100%;
+  height:100%
+}
+.m-head,.m-sub {
+  position:relative
+}
+.m-head {
+  padding-right:5px
+}
+.m-name {
+  font:22px var(--serif);
+  letter-spacing:1px
+}
+.m-lv {
+  color:#d1bd93
+}
+.m-sub {
+  margin:10px 0 13px
+}
+.job-btn,.row-btn {
+  min-height:30px;
+  border-radius:2px;
+  padding:3px 10px;
+  font-size:11px;
+  background:#0d191d99
+}
+.m-stats {
+  font-size:11px;
+  line-height:1.9;
+  letter-spacing:.35px
+}
+.axis-bars {
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid #bfa66e26
+}
+.axis-row {
+  margin-bottom:5px
+}
+.member.active {
+  border-color:#95d7bd;
+  box-shadow:0 0 0 1px #95d7bd33,0 0 24px #95d7bd15
+}
+.member.active:before {
+  content:'';
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  width:3px;
+  background:var(--neon)
+}
+.member.targeted {
+  border-color:var(--gold)
+}
+.bar {
+  height:17px;
+  border-radius:1px;
+  border-color:#ffffff12;
+  background:#050b0e;
+  margin-top:5px
+}
+.bar.hp .fill {
+  background:linear-gradient(90deg,#6d3c3e,#b87369)
+}
+.bar.mp .fill {
+  background:linear-gradient(90deg,#264d5b,#679baa)
+}
+.bar span {
+  font-size:10px;
+  line-height:16px;
+  letter-spacing:.6px;
+  text-shadow:0 1px 3px #000,0 0 3px #000
+}
+.bar .fill {
+  box-shadow:inset 0 1px #ffffff23
+}
+#command-panel {
+  padding:18px 20px;
+  background:linear-gradient(115deg,#192a2d,#101b1e);
+  border:1px solid #93805955;
+  border-radius:3px
+}
+#cmd-caption {
+  color:#c7cfbe;
+  font-size:12px;
+  margin-bottom:12px
+}
+#commands {
+  gap:8px
+}
+.cmd {
+  border-radius:2px;
+  background:#102125;
+  padding:11px 18px;
+  font-size:12px;
+  border-color:#748b8055
+}
+.cmd.primary {
+  background:#bda573;
+  color:#111e20;
+  border-color:#d4bf91;
+  font-weight:600
+}
+.cmd.primary .cmd-kind {
+  color:#203e35
+}
+.cmd:hover:not(:disabled) {
+  background:#2b4443;
+  border-color:#9ec7b6;
+  transform:translateY(-1px)
+}
+.cmd.primary:hover:not(:disabled) {
+  background:#e0c793
+}
+.cmd-kind {
+  border-radius:2px;
+  font-size:9px;
+  padding:1px 4px;
+  opacity:.9
+}
+#cmd-help {
+  background:transparent;
+  border:0;
+  border-top:1px solid #9fa98720;
+  border-radius:0;
+  padding:11px 0 0;
+  margin-top:14px;
+  font-size:11px;
+  color:#a5b6ad
+}
+#cmd-help-kind {
+  color:#c3b48f
+}
+.is-battle #dungeon-scene {
+  min-height:310px;
+  background-position:center 65%
+}
+.is-battle .scene-intro {
+  display:none
+}
+#enemies.on {
+  position:relative;
+  margin:45px 15px 40px;
+  gap:18px;
+  align-items:flex-end
+}
+.enemy {
+  background:linear-gradient(0deg,#0a161bf5,#11262aae);
+  border-radius:3px;
+  border-color:#927c6377;
+  width:176px;
+  padding:10px 13px;
+  box-shadow:0 10px 25px #0007
+}
+.e-art {
+  height:105px;
+  background:radial-gradient(ellipse at 50% 75%,#91c2b322,transparent 70%);
+  border:0;
+  border-bottom:1px solid #d3b77433;
+  border-radius:0;
+  overflow:visible
+}
+.e-art svg {
+  filter:drop-shadow(0 4px 4px #000) drop-shadow(0 0 9px #83bfa42b);
+  width:90%;
+  height:90%
+}
+.e-name {
+  font-family:var(--serif);
+  font-size:16px
+}
+.e-lv {
+  font-size:10px
+}
+.e-trait {
+  font-size:10px;
+  color:#d5c399;
+  min-height:28px
+}
+.e-icons {
+  min-height:5px
+}
+.enemy.boss {
+  background:linear-gradient(0deg,#261c19f5,#172526bb);
+  border-color:#d1b275;
+  box-shadow:0 0 30px #ba9e4820
+}
+.enemy.dead {
+  filter:grayscale(1)
+}
+#modal {
+  backdrop-filter:blur(8px);
+  background:#020708bf
+}
+.modal-box {
+  width:560px;
+  background:linear-gradient(135deg,#1b2e31,#0e181d);
+  border-color:#bda373;
+  border-radius:3px;
+  padding:27px;
+  box-shadow:0 20px 90px #000a
+}
+.modal-box h3 {
+  font:24px var(--serif);
+  color:#e0cca4;
+  border-bottom:1px solid #ae986447;
+  padding-bottom:16px
+}
+.job-pick,.growth-pick,#modal-close {
+  border-radius:2px
+}
+.job-pick {
+  background:#142327
+}
+.growth-pick {
+  background:#16262b
+}
+.growth-pick:hover {
+  background:#283d40
+}
+#screen-end {
+  min-height:100svh;
+  padding:23vh 24px 80px;
+  background:linear-gradient(#081316a8,#080f11),url('../assets/abyss-gate.png') center/cover
+}
+#end-title {
+  font-family:var(--serif);
+  font-size:48px;
+  margin:30px 0 20px
+}
+#screen-end .title-btn {
+  margin:25px auto;
+  justify-content:center
+}
+@media(min-width:1500px) {
+  #screen-title .title-content {
+    padding-top:16vh
+  }
+}
+@media(max-width:800px) {
+  #screen-game {
+    padding:18px
+  }
+  .game-masthead .eyebrow {
+    display:none
+  }
+  #header .h-item {
+    padding:0 15px
+  }
+  .title-content {
+    padding-top:100px
+  }
+  .title-main {
+    font-size:72px
+  }
+  #screen-create {
+    padding:28px 16px
+  }
+  .preset-group {
+    width:100%;
+    margin-left:0
+  }
+  .create-row {
+    padding:18px
+  }
+  .member {
+    flex-basis:220px
+  }
+  .game-brand small {
+    display:none
+  }
+}
+@media(max-width:600px) {
+  #screen-title {
+    padding:0 9%;
+    background-position:62% center;
+    background-image:linear-gradient(90deg,#040c0ed9,#040c0e70),linear-gradient(0deg,#080f11,transparent 65%),url('../assets/abyss-gate.png')
+  }
+  #screen-title:after {
+    inset:10px
+  }
+  .title-topline {
+    padding-top:26px;
+    letter-spacing:2px
+  }
+  .edition {
+    display:none
+  }
+  .title-content {
+    padding:95px 0 110px
+  }
+  .title-main {
+    font-size:clamp(48px,12vw,70px);
+    letter-spacing:0
+  }
+  .title-sub {
+    font-size:18px;
+    letter-spacing:5px
+  }
+  .title-story {
+    font-size:12px
+  }
+  .title-footer {
+    left:9%;
+    right:9%;
+    font-size:8px;
+    letter-spacing:1px
+  }
+  .title-footer span:last-child {
+    display:none
+  }
+  .title-btn {
+    width:100%;
+    min-height:54px
+  }
+  .title-topline .brand-mark {
+    font-size:23px
+  }
+  .title-content>.eyebrow {
+    font-size:9px;
+    letter-spacing:2px
+  }
+  #screen-create h2 {
+    font-size:27px
+  }
+  .create-note {
+    font-size:12px
+  }
+  .create-row {
+    padding:14px 12px
+  }
+  .create-head {
+    gap:8px
+  }
+  .create-row input[type=text] {
+    width:110px
+  }
+  .sl-pole {
+    font-size:10px;
+    width:64px;
+    flex-shrink:0
+  }
+  .slider-row {
+    gap:5px
+  }
+  .slider-row input[type=range] {
+    min-width:35px
+  }
+  .sl-val {
+    width:35px;
+    flex-shrink:0;
+    font-size:10px
+  }
+  .preset-btn {
+    flex:1;
+    padding:5px 7px
+  }
+  .create-preview {
+    font-size:11px
+  }
+  #screen-game {
+    padding:12px 10px 24px
+  }
+  .game-masthead {
+    margin-bottom:10px
+  }
+  .game-brand {
+    font-size:19px
+  }
+  #header {
+    padding:8px 10px;
+    justify-content:space-between
+  }
+  #header .h-item {
+    padding:0 7px;
+    font-size:10px
+  }
+  #header .h-item b {
+    font-size:12px;
+    margin-left:3px
+  }
+  #header #hd-floor {
+    font-size:20px
+  }
+  #dungeon-scene {
+    min-height:220px
+  }
+  .scene-intro {
+    padding:50px 22px
+  }
+  .scene-intro h2 {
+    font-size:24px
+  }
+  .scene-intro p {
+    font-size:11px;
+    max-width:220px
+  }
+  .scene-top,.scene-bottom {
+    left:17px;
+    right:17px;
+    font-size:8px;
+    letter-spacing:1px
+  }
+  .scene-bottom span:last-child {
+    display:none
+  }
+  .section-label {
+    margin-top:13px
+  }
+  .member {
+    min-width:0;
+    flex-basis:100%;
+    padding:15px
+  }
+  .m-name {
+    font-size:21px
+  }
+  .job-btn,.row-btn {
+    min-height:44px
+  }
+  #command-panel {
+    padding:13px
+  }
+  #commands {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+  .cmd {
+    padding:10px 7px;
+    min-width:0
+  }
+  #log {
+    height:96px;
+    font-size:11px
+  }
+  .is-battle #dungeon-scene {
+    min-height:240px
+  }
+  #screen-game.is-battle #enemies {
+    margin:39px 8px 33px;
+    gap:8px
+  }
+  #screen-game.is-battle .enemy {
+    max-width:170px;
+    padding:7px 9px
+  }
+  #screen-game.is-battle .enemy .e-art {
+    height:70px
+  }
+  #screen-game.is-battle .enemy.boss .e-art {
+    height:95px
+  }
+  #screen-game.is-battle .enemy .e-icons {
+    min-height:4px
+  }
+  #screen-game.is-battle .member.active {
+    padding:10px 13px
+  }
+  #screen-game.is-battle .member .soul-emblem {
+    width:60px;
+    height:60px
+  }
+  #screen-game.is-battle #command-panel {
+    background:#101d20f7;
+    border-color:#afbc9466;
+    backdrop-filter:blur(12px);
+    border-radius:4px 4px 0 0
+  }
+  #screen-game.is-battle #cmd-help {
+    border-top:1px solid #a9bc9222
+  }
+  #screen-game.is-battle .member:not(.active) .m-name {
+    font-family:inherit;
+    font-size:12px
+  }
+  .modal-box {
+    padding:19px
+  }
+  .modal-box h3 {
+    font-size:22px
+  }
+  .growth-grid {
+    gap:6px
+  }
+  .growth-pick {
+    padding:8px
+  }
+  .growth-pick b {
+    font-size:11px
+  }
+  .growth-pick span {
+    font-size:10px
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*:before,*:after {
+    animation:none!important;
+    transition:none!important;
+    scroll-behavior:auto!important
+  }
+}
+/* Illustrated bestiary: black atlas backing blends into the stage. */
+.e-art svg.enemy-illustration {
+  height:100%;
+  width:100%;
+  mix-blend-mode:screen;
+  filter:contrast(1.06) brightness(1.12);
+  overflow:hidden
+}
+.e-art {
+  height:145px
+}
+.enemy.boss .e-art {
+  height:175px
+}
+#screen-game.is-battle .job-hint {
+  display:none
+}
+@media(max-width:600px) {
+  #screen-game.is-battle .enemy .e-art {
+    height:104px
+  }
+  #screen-game.is-battle .enemy.boss .e-art {
+    height:132px
+  }
+}
+:root {
+  --c-int:#8aafff;
+  --c-str:#f08e85;
+  --c-agi:#91d899;
+  --c-vit:#e4c676;
+  --c-mnd:#83ced4;
+  --c-dex:#c5a8e6
+}
+@media(min-width:601px) and (max-height:800px) {
+  .title-content {
+    padding-top:55px;
+    padding-bottom:65px
+  }
+  .title-main {
+    font-size:86px;
+    margin:12px 0
+  }
+  .title-story {
+    margin:18px 0 23px
+  }
+  .title-sub {
+    margin:12px 0 16px
+  }
+  .title-caption {
+    margin:16px 0
+  }
+  .title-btn {
+    padding:12px 22px
+  }
+  .title-footer {
+    bottom:25px
+  }
+}
+.preset-btn.selected {
+  border-color:#bda575;
+  color:#f0dfb5;
+  background:#3b3d2d
+}
+@media(max-width:600px) {
+  .preset-group {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:5px
+  }
+  .preset-btn {
+    white-space:nowrap;
+    font-size:11px
+  }
+}
+.e-art .enemy-illustration>svg {
+  width:384px;
+  height:512px;
+  filter:none
+}

@@ -5,19 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TDR-Hex: 深淵の迷宮</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/abyss.css">
 </head>
 <body>
 
 <!-- ==== タイトル ==== -->
 <div id="screen-title" class="screen active">
-  <div class="title-main">TDR-HEX</div>
-  <div class="title-sub">— 深淵の迷宮 / Wizardry-like Soul Dungeon —</div>
-  <button id="btn-newgame" class="title-btn">新しく冒険を始める</button>
-  <button id="btn-continue" class="title-btn">冒険を再開する</button>
+  <div class="title-topline"><span class="brand-mark">⬡</span> SOUL DUNGEON <span class="edition">TDR : HEX</span></div>
+  <div class="title-content">
+    <div class="eyebrow">THE LABYRINTH AWAITS</div>
+    <h1 class="title-main">TDR<span>―</span>HEX</h1>
+    <div class="title-sub">深 淵 の 迷 宮</div>
+    <div class="title-rule" aria-hidden="true"><span>◇</span></div>
+    <p class="title-story">魂に座標を。運命に選択を。<br>三つの魂とともに、光の届かない深淵へ。</p>
+    <button id="btn-newgame" class="title-btn">新しく冒険を始める <span aria-hidden="true">↗</span></button>
+    <button id="btn-continue" class="title-btn">冒険を再開する <span aria-hidden="true">→</span></button>
+    <div class="title-caption">TURN-BASED DUNGEON RPG</div>
+  </div>
+  <div class="title-footer"><span>THREE SOULS. ONE DESCENT.</span><span>意志を灯し、深淵を歩め。</span></div>
 </div>
 
 <!-- ==== パーティ作成 ==== -->
 <div id="screen-create" class="screen">
+  <div class="eyebrow">01 / SOUL FORMATION</div>
   <h2>パーティ編成</h2>
   <p class="create-note">
     3人の魂の座標を <b>スライダー</b> で決める。3軸はそれぞれ対立する2つのステータスのトレードオフで、
@@ -30,15 +40,23 @@
 
 <!-- ==== ゲーム本体 ==== -->
 <div id="screen-game" class="screen">
+  <div class="game-masthead"><span class="game-brand">⬡ TDR—HEX <small>深淵の迷宮</small></span><span class="eyebrow">EXPEDITION RECORD</span></div>
   <div id="header">
     <span class="h-item" id="hd-floor">B1F</span>
     <span class="h-item">寿命 <b id="hd-life">50</b></span>
     <span class="h-item">探索 <b id="hd-explore">0</b>回</span>
     <span class="h-item">階段 <b id="hd-stairs">未発見</b></span>
   </div>
-  <div id="enemies"></div>
+  <section id="dungeon-scene" aria-label="迷宮の風景">
+    <div class="scene-top"><span id="scene-mode">EXPLORATION</span><span id="scene-depth">DEPTH / 01</span></div>
+    <div class="scene-intro"><span class="eyebrow">BEYOND THE LIGHT</span><h2 id="scene-title">深淵への入口</h2><p id="scene-description">静寂の奥に、まだ見ぬ道が続いている。</p></div>
+    <div id="enemies"></div>
+    <div class="scene-bottom"><span id="scene-status">◇ 探索中</span><span>THE ABYSS REMEMBERS</span></div>
+  </section>
+  <div class="section-label"><span>冒険の記録</span><span>CHRONICLE</span></div>
   <button id="log-toggle" type="button" aria-controls="log" aria-expanded="false">ログをすべて見る</button>
   <div id="log"></div>
+  <div class="section-label"><span>魂の一行</span><span>SOULS</span></div>
   <div id="party"></div>
   <div id="command-panel">
     <div id="cmd-caption"></div>
@@ -52,6 +70,7 @@
 
 <!-- ==== 終了画面 ==== -->
 <div id="screen-end" class="screen">
+  <div class="eyebrow">THE END OF YOUR DESCENT</div>
   <div id="end-title">GAME OVER</div>
   <div id="end-msg"></div>
   <button id="btn-restart" class="title-btn">タイトルへ戻る</button>
