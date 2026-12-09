@@ -99,8 +99,8 @@ DATA.JOBS = {
     id: 'wizard', name: 'Wizard', req: { axis: 'T', dir: 'low', val: 30 }, priority: 2,
     statMod: { INT: 1.15 }, passive: { magDmg: 1.2 },
     desc: 'INT特化。魔法与ダメ×1.2 / INT+15%。',
-    unique: { id: 'meteor', name: 'Meteor', type: 'attack', atkType: 'mag', pwr: 1.8, target: 'all', cd: 8,
-      desc: '敵全体に必中魔法 (1.8倍)。' },
+    unique: { id: 'meteor', name: 'Meteor', type: 'attack', atkType: 'mag', pwr: 1.55, target: 'all', cd: 8,
+      desc: '敵全体に必中魔法 (INT 1.55倍)。' },
   },
   guardian: {
     id: 'guardian', name: 'Guardian', req: { axis: 'D', dir: 'high', val: 70 }, priority: 2,
@@ -128,12 +128,12 @@ DATA.JOBS = {
     statMod: { MND: 1.15 }, passive: { heal: 1.25 },
     desc: 'MND特化。回復量×1.25 / MND+15%。',
     unique: { id: 'sanctuary', name: 'Sanctuary', type: 'healAll', ratio: 0.4, cd: 10,
-      desc: '聖域。パーティ全員のHPを最大値の40%回復。' },
+      desc: '聖域。生存者全員のHPを最大値の50%回復。' },
   },
   // ---- T3: 2軸特化の上級職 ----
   paladin: {
     id: 'paladin', name: 'Paladin', priority: 3,
-    req: { level: 8, axes: [{ axis: 'T', dir: 'high', val: 78 }, { axis: 'D', dir: 'high', val: 78 }] },
+    req: { level: 7, axes: [{ axis: 'T', dir: 'high', val: 78 }, { axis: 'D', dir: 'high', val: 78 }] },
     statMod: { STR: 1.1, VIT: 1.1 }, passive: { physDmg: 1.15, dmgTaken: 0.9 },
     desc: '聖騎士 (STR+VIT)。物理×1.15 / 被ダメ×0.9。',
     unique: { id: 'holyblade', name: 'HolyBlade', type: 'attack', atkType: 'hyb', pwr: 2.2, cd: 8,
@@ -141,15 +141,15 @@ DATA.JOBS = {
   },
   reaper: {
     id: 'reaper', name: 'Reaper', priority: 3,
-    req: { level: 8, axes: [{ axis: 'T', dir: 'low', val: 22 }, { axis: 'R', dir: 'high', val: 78 }] },
+    req: { level: 7, axes: [{ axis: 'T', dir: 'low', val: 22 }, { axis: 'R', dir: 'high', val: 78 }] },
     statMod: { INT: 1.1, DEX: 1.1 }, passive: { magDmg: 1.15, crit: 0.10 },
     desc: '死神 (INT+DEX)。魔法×1.15 / クリ率+10%。',
-    unique: { id: 'soulreap', name: 'SoulReap', type: 'attack', atkType: 'mag', pwr: 1.8, critBonus: 0.3, cd: 8,
-      desc: '魂刈り (必中魔法1.8倍, クリ率+30%)。' },
+    unique: { id: 'soulreap', name: 'SoulReap', type: 'attack', atkType: 'mag', pwr: 2.0, critBonus: 0.3, cd: 8,
+      desc: '魂刈り (必中魔法2倍, クリ率+30%)。' },
   },
   berserker: {
     id: 'berserker', name: 'Berserker', priority: 3,
-    req: { level: 8, axes: [{ axis: 'T', dir: 'high', val: 78 }, { axis: 'D', dir: 'low', val: 22 }] },
+    req: { level: 7, axes: [{ axis: 'T', dir: 'high', val: 78 }, { axis: 'D', dir: 'low', val: 22 }] },
     statMod: { STR: 1.1, AGI: 1.1 }, passive: { physDmg: 1.2, extraAct: 0.10 },
     desc: '狂戦士 (STR+AGI)。物理×1.2 / 再行動+10%。',
     unique: { id: 'rampage', name: 'Rampage', type: 'attack', atkType: 'phys', pwr: 1.1, hits: 2, cd: 8,
@@ -157,27 +157,27 @@ DATA.JOBS = {
   },
   sage: {
     id: 'sage', name: 'Sage', priority: 3,
-    req: { level: 8, axes: [{ axis: 'T', dir: 'low', val: 22 }, { axis: 'R', dir: 'low', val: 22 }] },
+    req: { level: 7, axes: [{ axis: 'T', dir: 'low', val: 22 }, { axis: 'R', dir: 'low', val: 22 }] },
     statMod: { INT: 1.1, MND: 1.1 }, passive: { magDmg: 1.15, heal: 1.25 },
     desc: '賢者 (INT+MND)。魔法×1.15 / 回復×1.25。',
     unique: { id: 'genesis', name: 'Genesis', type: 'healAll', ratio: 0.3, mpGain: 8, cd: 10,
-      desc: '創世。全員HP30%回復＋MP8回復。' },
+      desc: '創世。生存者全員のHPを最大値の37.5%回復＋MP8回復。' },
   },
   monk: {
     id: 'monk', name: 'Monk', priority: 3,
-    req: { level: 8, axes: [{ axis: 'D', dir: 'high', val: 78 }, { axis: 'R', dir: 'low', val: 22 }] },
+    req: { level: 7, axes: [{ axis: 'D', dir: 'high', val: 78 }, { axis: 'R', dir: 'low', val: 22 }] },
     statMod: { VIT: 1.1, MND: 1.1 }, passive: { dmgTaken: 0.85, heal: 1.15 },
     desc: '修行僧 (VIT+MND)。被ダメ×0.85 / 回復×1.15。',
-    unique: { id: 'mantra', name: 'Mantra', type: 'buff', cd: 10, dur: 2,
-      desc: '真言(2T)。パーティの被ダメ40%カット。' },
+    unique: { id: 'mantra', name: 'Mantra', type: 'buff', cd: 10, dur: 3,
+      desc: '真言(3T)。パーティの被ダメ40%カット。' },
   },
   ninja: {
     id: 'ninja', name: 'Ninja', priority: 3,
-    req: { level: 8, axes: [{ axis: 'D', dir: 'low', val: 22 }, { axis: 'R', dir: 'high', val: 78 }] },
+    req: { level: 7, axes: [{ axis: 'D', dir: 'low', val: 22 }, { axis: 'R', dir: 'high', val: 78 }] },
     statMod: { AGI: 1.1, DEX: 1.1 }, passive: { crit: 0.10, extraAct: 0.10 },
     desc: '忍 (AGI+DEX)。クリ率+10% / 再行動+10%。',
-    unique: { id: 'assassinate', name: 'Assassinate', type: 'attack', atkType: 'phys', pwr: 1.5, critBonus: 1.0, cd: 8,
-      desc: '暗殺 (1.5倍, 必ずクリティカル)。' },
+    unique: { id: 'assassinate', name: 'Assassinate', type: 'attack', atkType: 'phys', pwr: 0.85, base: 'DEX2', forceCrit: true, cd: 8,
+      desc: '暗殺 (DEX×1.7)。命中時は必ずクリティカル。' },
   },
 };
 
@@ -185,10 +185,10 @@ DATA.JOBS = {
 // T軸: 攻撃 / R軸: テクニカル。D軸は防御アクション(getDefenseSkill)。
 DATA.AXIS_SKILLS = {
   T: [
-    { max: 30,  id: 'icebolt',    name: 'IceBolt',    mp: 15, atkType: 'mag',  pwr: 1.5, sure: true,
+    { max: 30,  id: 'icebolt',    name: 'IceBolt',    mp: 12, atkType: 'mag',  pwr: 1.5, sure: true,
       desc: '氷の槍。必中魔法 (INT 1.5倍)。' },
     { max: 69,  id: 'fireblade',  name: 'FireBlade',  mp: 7,  atkType: 'hyb',  pwr: 1.3,
-      desc: '炎の剣。複合属性 (STR+INT 1.3倍)。' },
+      desc: '炎の剣。複合属性 ((STR+INT)×0.6×1.3)。' },
     { max: 100, id: 'heavyslash', name: 'HeavySlash', mp: 5,  atkType: 'phys', pwr: 1.6, accCap: 0.8,
       desc: '大振りな一撃 (STR 1.6倍, 命中80%上限)。' },
   ],
@@ -220,7 +220,7 @@ DATA.ITEMS = {
 // ---- 敵図鑑 (axes からステータス算出。各特化の教科書) ----
 DATA.ENEMIES = {
   slime:    { id: 'slime',    name: 'Slime',    axes: { T: 45, D: 55, R: 15 }, lvOff: 0,
-              trait: '物理を受け流す流動体。魔法かDEXで貫け。' },
+              trait: '毎手番に少し再生する。魔法や集中攻撃で押し切れ。' },
   bat:      { id: 'bat',      name: 'Bat',      axes: { T: 40, D: 15, R: 50 }, lvOff: 0,
               trait: '超回避。必中の魔法が特効。' },
   skeleton: { id: 'skeleton', name: 'Skeleton', axes: { T: 80, D: 50, R: 45 }, lvOff: 1,
@@ -231,10 +231,40 @@ DATA.ENEMIES = {
               trait: '圧倒的HP。防御は薄い、手数で削れ。' },
   bee:      { id: 'bee',      name: 'Bee',      axes: { T: 50, D: 40, R: 88 }, lvOff: 1,
               trait: '巨大針の急所狙い(高クリ)。VITで受けろ。' },
+  gate_sentinel: {
+    id: 'gate_sentinel', tier: 2, name: '門塞の番兵', axes: { T: 78, D: 78, R: 50 }, lvOff: 2,
+    statMul: 1.1, hpMul: 1.1, ai: { charge: 0.3, strong: 0.2, cover: 0.5 },
+    trait: '水灯の巡礼者への物理・複合攻撃を半減。魔法は防げない。',
+  },
+  lantern_mendicant: {
+    id: 'lantern_mendicant', tier: 2, name: '水灯の巡礼者', axes: { T: 22, D: 50, R: 22 }, lvOff: 1,
+    statMul: 1.1, hpMul: 0.95, ai: { magic: 1, magicPwr: 0.75, heal: 0.5 },
+    trait: '傷ついた味方を照らし、次の手番に最大HPの半分を回復する。',
+  },
+  needle_stalker: {
+    id: 'needle_stalker', tier: 2, name: '紫針の狩人', axes: { T: 50, D: 22, R: 78 }, lvOff: 1,
+    statMul: 1.1, hpMul: 0.9, ai: { strong: 0.4, markedStrike: 0.9 },
+    trait: '狙い先を予告し、次のラウンドにDEX依存の針を放つ。',
+  },
+  glyph_reaper: {
+    id: 'glyph_reaper', tier: 2, name: '刻印の刈り手', axes: { T: 22, D: 50, R: 78 }, lvOff: 1,
+    statMul: 1.1, hpMul: 0.95, ai: { rune: 1.35 },
+    trait: '狙いを刻印し、次の手番に急所を狙う必中魔法を放つ。',
+  },
+  cinder_jackal: {
+    id: 'cinder_jackal', tier: 2, name: '熾火のジャッカル', axes: { T: 78, D: 22, R: 50 }, lvOff: 1,
+    statMul: 1.1, hpMul: 0.9, ai: { pounce: 0.62 },
+    trait: '素早く前衛に飛びかかり、2連撃を繰り出す。',
+  },
+  votive_turtle: {
+    id: 'votive_turtle', tier: 2, name: '祠守の大亀', axes: { T: 50, D: 78, R: 22 }, lvOff: 2,
+    statMul: 1.1, hpMul: 1.05, ai: { ward: 0.4 },
+    trait: '結界で敵側が受ける魔法を1発だけ軽減。物理と複合は通る。',
+  },
   // ボス (statMul/hpMul で個別に強さを調整。ai で行動パターンを定義)
   overlord: {
     id: 'overlord', name: 'Overlord', axes: { T: 70, D: 65, R: 60 }, lvOff: 3, boss: true,
-    statMul: 1.45, hpMul: 2.3,
+    statMul: 1.25, hpMul: 2.15,
     ai: { charge: 0.35, strong: 0.3 },
     trait: '5Fの支配者。渾身の一撃を溜める。',
   },
@@ -249,6 +279,8 @@ DATA.ENEMIES = {
 
 // ---- 通常敵の行動パターン (未定義なら通常攻撃のみ) ----
 DATA.ENEMY_AI = {
+  slime: { regen: 0.06 },                    // 行動開始時に最大HPの6%を再生
+  skeleton: { strong: 0.30 },                // 物理の強撃
   magician: { magic: 1.0, magicPwr: 1.2 },   // 常に必中魔法 (単体)
   golem: { charge: 0.35 },                   // タメ攻撃
 };
@@ -267,24 +299,34 @@ DATA.FLOOR_TABLE = [
   /* 10F */ ['golem', 'bee'],           // + ボス dungeonlord
 ];
 
+// B6F以降の複数戦で、先頭の敵を同レベルのクラス2に置き換える。
+DATA.CLASS2_ENCOUNTERS = { golem: 'gate_sentinel', magician: 'lantern_mendicant', bee: 'needle_stalker' };
+
+DATA.LATE_CLASS2_ENCOUNTERS = {
+  bee: { floor: 7, id: 'cinder_jackal' },
+  magician: { floor: 8, id: 'glyph_reaper' },
+  golem: { floor: 9, id: 'votive_turtle' },
+};
+
 // ---- 探索イベント確率 (TDR変動抑えめ: 磁場変動 5%, ±3) ----
 DATA.EXPLORE = {
   battle: 0.60, chest: 0.10, flux: 0.05, nothing: 0.25,
   fluxAmount: 3,          // 磁場変動の変化量 (旧±5 → ±3)
   fluxResistCost: 1,      // 「踏ん張る」の追加寿命コスト
-  stairsPity: 0.10,       // 探索回数×10%
+  stairsPity: 0.16,       // 2回目以降、探索ごとに16ポイント加算
 };
 
 // ---- 各種定数 ----
 DATA.CONST = {
-  LIFE_START: 55,
-  REST_COST: 2,
+  LIFE_START: 59,
+  EXPLORE_COST: 1,
+  REST_COST: 3,
+  CLOCK_RECOVERY: 5,
   MAX_FLOOR: 10,
   BOSS_FLOORS: { 5: 'overlord', 10: 'dungeonlord' },
   EXP_BASE: 14, EXP_PER_LV: 5,
-  NEXT_START: 60, NEXT_RATE: 1.24,    // Lv ≒ 階層+1 で推移し、F10でLv11前後 (敵と同等)
+  NEXT_START: 42, NEXT_RATE: 1.24,    // Lv ≒ 階層+1 で推移し、F10でLv11前後 (敵と同等)
   T2_LEVEL: 1,            // 特化職(1軸)の必要レベル
-  T3_LEVEL: 8,            // 上級職(2軸)の必要レベル
   BACKROW_PHYS: 0.7,      // 後衛: 物理与ダメ・被物理ダメ×0.7
   ENEMY_MUL: 1.15,        // 通常敵のステータス倍率 (3人パーティ対応)
   GROWTH_STEP: 2,         // レベルアップ時のTDR選択変動量 (±2)

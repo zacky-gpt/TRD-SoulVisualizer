@@ -40,7 +40,7 @@ Logic.magCut  = (stats) => Math.min(0.8, stats.STR / 200); // 魔法はSTRで相
 Logic.vitCut  = (stats) => Math.min(0.4, stats.VIT * 0.002); // 最終軽減 (貫通不可)
 
 // ---------- 回避 / クリティカル ----------
-Logic.evadeChance = (defAGI, atkAGI) => Math.max(0, (defAGI - atkAGI) * 0.025);
+Logic.evadeChance = (defAGI, atkAGI) => Math.max(0, Math.min(0.75, (defAGI - atkAGI) * 0.025));
 Logic.counterChance = Logic.evadeChance; // 同式で2段判定 (Mechanics Refinement)
 Logic.critChance = (atkDEX, defDEX, bonus) =>
   Math.max(0, Math.min(0.95, 0.05 + (atkDEX - defDEX) * 0.02 + (bonus || 0)));
@@ -62,7 +62,7 @@ Logic.attackBase = function (stats, atkType, baseOverride) {
 // ============================================================
 // ダメージ解決の中核
 // attacker/defender: { stats, axes, job, row, buffs }  (敵はrow/job省略可)
-// opts: { atkType, pwr, sure, accCap, base, critBonus, rng }
+// opts: { atkType, pwr, sure, accCap, base, critBonus, forceCrit, rng }
 // 戻り値: { hit, evaded, crit, dmg, counter, log[] }
 // ============================================================
 Logic.resolveAttack = function (attacker, defender, opts) {
@@ -100,7 +100,7 @@ Logic.resolveAttack = function (attacker, defender, opts) {
   // ---- クリティカル判定 ----
   const critC = Logic.critChance(aStats.DEX, dStats.DEX, (aJob.passive.crit || 0) + (opts.critBonus || 0));
   let pen = 0;
-  if (rng() < critC) {
+  if (opts.forceCrit || rng() < critC) {
     result.crit = true;
     pen = Logic.critPenetration(aStats.DEX, dStats.DEX);
     log.push('クリティカル！ (貫通 ' + Math.round(pen * 100) + '%)');
@@ -217,6 +217,7 @@ Logic.getSkills = function (ch) {
 
 // ---------- ジョブ解禁判定 ----------
 Logic.meetsReq = function (ch, req) {
+  if (!req) return true;
   const need = req.level || DATA.CONST.T2_LEVEL;
   if (ch.level < need) return false;
   const one = (r) => {
@@ -226,7 +227,20 @@ Logic.meetsReq = function (ch, req) {
   return req.axes ? req.axes.every(one) : one(req); // 2軸(T3)/1軸(T2)両対応
 };
 
-// 解禁条件の表示テキスト (未解禁ジョブのヒント用)
+Logic.jobGaps = function (ch, req) {
+  if (!req) return [];
+  const levelGap = (req.level || DATA.CONST.T2_LEVEL) - ch.level;
+  const gaps = levelGap > 0 ? ['Lvあと' + levelGap] : [];
+  for (const rule of req.axes || [req]) {
+    const delta = rule.val - ch.axes[rule.axis];
+    if ((rule.dir === 'high' && delta > 0) || (rule.dir === 'low' && delta < 0)) {
+      gaps.push(rule.axis + 'を' + (delta > 0 ? '+' : '−') + Math.abs(delta));
+    }
+  }
+  return gaps;
+};
+
+// 解禁条件の表示テキスト
 Logic.reqText = function (req) {
   if (!req) return '初期職';
   const list = req.axes || [req];
@@ -251,7 +265,7 @@ Logic.checkJobUnlock = function (ch, unlockedJobs) {
 // ---------- 敵生成 ----------
 Logic.makeEnemy = function (enemyId, floor) {
   const def = DATA.ENEMIES[enemyId];
-  const level = Math.max(1, floor + def.lvOff);
+  const level = Math.max(1, floor + def.lvOff - (!def.boss && floor >= 3 && floor <= 7 ? 1 : 0));
   const e = {
     id: def.id, name: def.name, level, axes: Object.assign({}, def.axes),
     race: 'human', job: null, row: 'front', buffs: [], stance: null,

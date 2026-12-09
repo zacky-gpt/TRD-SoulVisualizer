@@ -120,7 +120,10 @@ class GameState {
       const d = JSON.parse(raw);
       Object.assign(this, d);
       this.battle = null; this.pendingFlux = null;
-      for (const ch of this.party) GameState.refreshStats(ch, false);
+      for (const ch of this.party) {
+        GameState.refreshStats(ch, false);
+        this.checkUnlocks(ch);
+      }
       return true;
     } catch (e) { return false; }
   }
