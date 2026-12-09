@@ -357,37 +357,6 @@ button:focus-visible, input:focus-visible, select:focus-visible,
 @media (max-width: 600px) {
   #screen-game { padding: 8px; }
 
-  /* 固定コマンドの最大高ぶん、末尾の内容までスクロールできる余白を確保する。 */
-  #screen-game.is-battle { padding-bottom: calc(44dvh + 16px); }
-  #screen-game.is-battle #command-panel {
-    position: fixed; z-index: 8;
-    left: 50%; bottom: max(0px, env(safe-area-inset-bottom));
-    transform: translateX(-50%);
-    width: calc(100% - 16px); max-width: 584px; max-height: 44dvh;
-    overflow-y: auto; overscroll-behavior: contain;
-    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-    background: rgba(10, 12, 20, .97);
-    border: 1px solid var(--neon); border-bottom: 0;
-    border-radius: 8px 8px 0 0;
-    box-shadow: 0 -8px 22px rgba(0, 0, 0, .55);
-  }
-  #screen-game.is-battle #command-panel #commands {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
-  }
-  #screen-game.is-battle #command-panel .cmd {
-    width: 100%; min-width: 0; padding: 6px;
-    font-size: 12px; line-height: 1.25;
-  }
-  #screen-game.is-battle #command-panel .cmd-type,
-  #screen-game.is-battle #command-panel .cmd-kind {
-    margin-right: 3px; padding: 0 4px; font-size: 9px;
-  }
-  #screen-game.is-battle #cmd-caption { margin-bottom: 5px; }
-  #screen-game.is-battle #cmd-help {
-    height: 58px; overflow-y: auto;
-    margin-top: 6px; font-size: 11px; line-height: 1.35;
-  }
-
   /* 戦闘中だけ進行情報を一列へ圧縮する。 */
   #screen-game.is-battle #header {
     justify-content: space-between; gap: 4px;
@@ -433,40 +402,5 @@ button:focus-visible, input:focus-visible, select:focus-visible,
     border-radius: 5px; cursor: pointer;
   }
 
-  /* 人数可変のまま、手番だけ全幅・ほかはHP/MP/状態中心にする。 */
-  #screen-game.is-battle #party {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
-    gap: 6px; margin-bottom: 6px;
-  }
-  #screen-game.is-battle .member { min-width: 0; padding: 6px; }
-  #screen-game.is-battle .member.active {
-    order: -1; grid-column: 1 / -1; padding: 8px 10px;
-  }
-  /* 戦闘中に操作できない転職・隊列変更と転職案内は、手番カードでも省く。 */
-  #screen-game.is-battle .member .m-sub,
-  #screen-game.is-battle .member .job-hint {
-    display: none;
-  }
-  #screen-game.is-battle .member:not(.active) .m-sub,
-  #screen-game.is-battle .member:not(.active) .m-stats,
-  #screen-game.is-battle .member:not(.active) .axis-bars {
-    display: none;
-  }
-  #screen-game.is-battle .member:not(.active) .m-head { gap: 4px; }
-  #screen-game.is-battle .member:not(.active) .m-name {
-    min-width: 0; overflow: hidden; font-size: 12px;
-    text-overflow: ellipsis; white-space: nowrap;
-  }
-  #screen-game.is-battle .member:not(.active) .m-lv { font-size: 10px; }
-  #screen-game.is-battle .member:not(.active) .bar { height: 14px; margin-top: 3px; }
-  #screen-game.is-battle .member:not(.active) .bar span {
-    font-size: 9.5px; line-height: 14px;
-  }
-  #screen-game.is-battle .member:not(.active) .m-buffs {
-    min-height: 0; margin-top: 3px;
-  }
-  #screen-game.is-battle .member.active .m-stats { margin-top: 3px; line-height: 1.35; }
-  #screen-game.is-battle .member.active .axis-bars { margin-top: 4px; padding-top: 3px; }
-  #screen-game.is-battle .member.active .axis-row { margin-bottom: 1px; }
-  #screen-game.is-battle .member.active .m-buffs { margin-top: 2px; min-height: 10px; }
+
 }

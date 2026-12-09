@@ -40,35 +40,44 @@
 
 <!-- ==== ゲーム本体 ==== -->
 <div id="screen-game" class="screen">
-  <div class="game-masthead"><span class="game-brand">⬡ TDR—HEX <small>深淵の迷宮</small></span><span class="eyebrow">EXPEDITION RECORD</span></div>
-  <div id="header">
-    <span class="h-item" id="hd-floor">B1F</span>
-    <div class="h-item life-readout">
-      <span id="life-label">寿命 <b id="hd-life">—</b></span>
-      <meter id="life-meter" aria-labelledby="life-label" min="0" max="1" value="0"></meter>
+  <div class="game-top">
+    <div class="game-masthead"><span class="game-brand">⬡ TDR—HEX <small>深淵の迷宮</small></span><span class="eyebrow">EXPEDITION RECORD</span></div>
+    <div id="header">
+      <span class="h-item" id="hd-floor">B1F</span>
+      <div class="h-item life-readout">
+        <span id="life-label">寿命 <b id="hd-life">—</b></span>
+        <meter id="life-meter" aria-labelledby="life-label" min="0" max="1" value="0"></meter>
+      </div>
+      <span class="h-item">探索 <b id="hd-explore">0</b>回</span>
+      <span class="h-item">階段 <b id="hd-stairs">未発見</b></span>
     </div>
-    <span class="h-item">探索 <b id="hd-explore">0</b>回</span>
-    <span class="h-item">階段 <b id="hd-stairs">未発見</b></span>
   </div>
-  <section id="dungeon-scene" aria-label="迷宮の風景">
-    <div class="scene-top"><span id="scene-mode">EXPLORATION</span><span id="scene-depth">DEPTH / 01</span></div>
-    <div class="scene-intro"><span class="eyebrow">BEYOND THE LIGHT</span><h2 id="scene-title">深淵への入口</h2><p id="scene-description">静寂の奥に、まだ見ぬ道が続いている。</p></div>
-    <div id="enemies"></div>
-    <div class="scene-bottom"><span id="scene-status">◇ 探索中</span><span id="scene-round"></span></div>
-  </section>
-  <div class="section-label"><span>冒険の記録</span><span>CHRONICLE</span></div>
-  <button id="log-toggle" type="button" aria-controls="log" aria-expanded="false">ログをすべて見る</button>
-  <div id="log"></div>
-  <div class="section-label"><span>魂の一行</span><span>SOULS</span></div>
-  <div id="party"></div>
-  <div id="command-panel">
+  <div id="game-view" role="region" aria-label="迷宮とパーティの状況" tabindex="0">
+    <section id="dungeon-scene" aria-label="迷宮の風景">
+      <div class="scene-top"><span id="scene-mode">EXPLORATION</span><span id="scene-depth">DEPTH / 01</span></div>
+      <div class="scene-intro"><span class="eyebrow">BEYOND THE LIGHT</span><h2 id="scene-title">深淵への入口</h2><p id="scene-description">静寂の奥に、まだ見ぬ道が続いている。</p></div>
+      <div id="enemies"></div>
+      <div class="scene-bottom"><span id="scene-status">◇ 探索中</span><span id="scene-round"></span></div>
+    </section>
+    <section aria-labelledby="log-label">
+      <div class="section-label"><span id="log-label">冒険の記録</span><span>CHRONICLE</span></div>
+      <button id="log-toggle" type="button" aria-controls="log" aria-expanded="false">ログをすべて見る</button>
+      <div id="log"></div>
+    </section>
+  </div>
+  <div id="party" role="group" aria-label="パーティのHPとMP"></div>
+  <section id="command-panel" aria-label="コマンド">
     <div id="cmd-caption"></div>
     <div id="commands"></div>
-    <div id="cmd-help" role="status" aria-live="polite">
-      <strong id="cmd-help-kind">操作の説明</strong>
-      <span id="cmd-help-text">コマンドを選ぶと、ここに効果が表示されます。</span>
-    </div>
-  </div>
+    <details id="command-help-toggle">
+      <summary>効果を見て選ぶ</summary>
+      <div id="cmd-help" role="status" aria-live="polite">
+        <strong id="cmd-help-kind">操作の説明</strong>
+        <span id="cmd-help-text">コマンドを選ぶと、ここに効果が表示されます。</span>
+      </div>
+      <button id="cmd-confirm" class="cmd primary" type="button" disabled>実行</button>
+    </details>
+  </section>
 </div>
 
 <!-- ==== 終了画面 ==== -->
@@ -87,6 +96,16 @@
     <button id="modal-close">閉じる</button>
   </div>
 </div>
+
+<dialog id="party-detail" class="modal-box" aria-labelledby="party-detail-title">
+  <h3 id="party-detail-title"></h3>
+  <div id="party-detail-body"></div>
+  <div class="party-detail-actions">
+    <button class="cmd" id="party-change-job" type="button">転職</button>
+    <button class="cmd" id="party-change-row" type="button">隊列変更</button>
+    <form method="dialog"><button class="cmd" autofocus>閉じる</button></form>
+  </div>
+</dialog>
 
 <script src="js/data.js"></script>
 <script src="js/logic.js"></script>

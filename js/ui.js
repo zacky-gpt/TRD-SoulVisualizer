@@ -8,14 +8,17 @@ const UI = {};
 UI.$ = (id) => document.getElementById(id);
 
 UI.show = function (screenId) {
+  if (UI.$('party-detail').open) UI.$('party-detail').close();
   for (const s of document.querySelectorAll('.screen')) s.classList.remove('active');
   UI.$(screenId).classList.add('active');
+  if (screenId === 'screen-game') UI.$('game-view').scrollTop = 0;
   window.scrollTo(0, 0);
 };
 
 // CSSが探索/戦闘の配置を切り替えられるよう、ゲーム画面にフェーズを付ける。
 UI.setGamePhase = function (phase) {
   const screen = UI.$('screen-game');
+  if (phase === 'battle' && screen.dataset.phase !== phase) UI.$('game-view').scrollTop = 0;
   screen.classList.toggle('is-battle', phase === 'battle');
   screen.classList.toggle('is-explore', phase === 'explore');
   screen.dataset.phase = phase;
@@ -58,47 +61,61 @@ UI.renderHeader = function (g) {
 // ---- パーティパネル ----
 UI.renderParty = function (g, activeIdx) {
   const box = UI.$('party');
-  box.innerHTML = '';
-  // タメ攻撃で狙われているメンバーの集合
+  const focused = box.contains(document.activeElement) ? document.activeElement.dataset.member : null;
+  box.replaceChildren();
   const targeted = new Set();
-  if (g.battle) {
-    for (const e of g.battle.enemies) {
-      if (e.hp > 0 && e.charging) targeted.add(e.charging.memberIdx);
-    }
+  for (const enemy of g.battle?.enemies || []) {
+    if (enemy.hp <= 0) continue;
+    if (enemy.charging) targeted.add(enemy.charging.memberIdx);
+    if (enemy.marked) targeted.add(enemy.marked.memberIdx);
+    if (enemy.runeTarget) targeted.add(g.party.indexOf(enemy.runeTarget));
   }
+
   g.party.forEach((ch, i) => {
-    const job = DATA.JOBS[ch.job];
-    const readyJobs = ch.job === 'novice'
-      ? g.unlockedJobs.filter(id => id !== 'novice' && DATA.JOBS[id])
-      : [];
-    const card = document.createElement('div');
-    card.className = 'member' + (ch.hp <= 0 ? ' dead' : '') + (i === activeIdx ? ' active' : '') +
-      (targeted.has(i) ? ' targeted' : '') + (readyJobs.length ? ' job-ready' : '');
-    const hpPct = Math.max(0, ch.hp / ch.maxhp * 100);
-    const mpPct = Math.max(0, ch.mp / ch.maxmp * 100);
-    card.innerHTML =
-      '<div class="soul-emblem" aria-hidden="true">' + UI.soulEmblem(ch.axes) + '</div>' +
-      (targeted.has(i) ? '<div class="target-warn">⚠ 狙われている！</div>' : '') +
-      '<div class="m-head">' +
-      '<span class="m-name">' + UI.esc(ch.name) + '</span>' +
-      '<span class="m-lv">Lv' + ch.level + '</span>' +
-      '</div>' +
-      '<div class="m-sub">' +
-      '<button class="job-btn" data-member="' + i + '">' + job.name + '</button>' +
-      '<button class="row-btn" data-member="' + i + '">' + (ch.row === 'front' ? '前衛' : '後衛') + '</button>' +
-      '</div>' +
-      (readyJobs.length ? '<div class="job-hint">転職できます：' +
-        readyJobs.map(id => UI.esc(DATA.JOBS[id].name)).join(' / ') +
-        '<br>上の「Novice」を押して選べます。</div>' : '') +
-      '<div class="bar hp"><div class="fill" style="width:' + hpPct + '%"></div>' +
-      '<span>HP ' + Math.max(0, ch.hp) + '/' + ch.maxhp + '</span></div>' +
-      '<div class="bar mp"><div class="fill" style="width:' + mpPct + '%"></div>' +
-      '<span>MP ' + ch.mp + '/' + ch.maxmp + '</span></div>' +
-      '<div class="m-stats">' + UI.statLine(ch) + '</div>' +
-      UI.axisBars(ch.axes) +
-      '<div class="m-buffs">' + UI.buffTags(ch) + '</div>';
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'party-card';
+    card.dataset.member = i;
+    card.classList.toggle('is-targeted', targeted.has(i));
+    card.classList.toggle('is-downed', ch.hp <= 0);
+    card.setAttribute('aria-haspopup', 'dialog');
+    if (i === activeIdx) card.setAttribute('aria-current', 'true');
+    const marker = ch.hp <= 0 ? ' ×' : targeted.has(i) ? ' ⚠' : '';
+    card.innerHTML = '<span class="party-name">' + UI.esc(ch.name) + marker + '</span>' +
+      UI.resourceStrip('HP', ch.hp, ch.maxhp) + UI.resourceStrip('MP', ch.mp, ch.maxmp);
     box.appendChild(card);
   });
+  if (focused != null) box.querySelector('[data-member="' + focused + '"]')?.focus({ preventScroll: true });
+
+  const detail = UI.$('party-detail');
+  if (detail.open) UI.renderPartyDetail(g, Number(detail.dataset.member));
+};
+
+UI.resourceStrip = function (label, value, max) {
+  const current = Math.max(0, value);
+  const fill = max > 0 ? Math.min(100, current / max * 100) : 0;
+  return '<span class="party-resource ' + label.toLowerCase() + '" style="--fill:' + fill + '%">' +
+    '<span>' + label + '</span><b>' + current + '/' + max + '</b></span>';
+};
+
+UI.renderPartyDetail = function (g, index) {
+  const ch = g.party[index];
+  const job = DATA.JOBS[ch.job];
+  const skills = Logic.getSkills(ch);
+  UI.$('party-detail-title').textContent = ch.name;
+  UI.$('party-detail-body').innerHTML =
+    '<div class="soul-emblem" aria-hidden="true">' + UI.soulEmblem(ch.axes) + '</div>' +
+    '<p class="modal-note">Lv' + ch.level + ' · ' + UI.esc(job.name) + ' · ' +
+      (ch.row === 'front' ? '前衛' : '後衛') + '</p>' +
+    '<div class="party-detail-resources">' + UI.resourceStrip('HP', ch.hp, ch.maxhp) +
+      UI.resourceStrip('MP', ch.mp, ch.maxmp) + '</div>' +
+    '<p class="m-stats">' + UI.statLine(ch) + '</p>' + UI.axisBars(ch.axes) +
+    '<div class="m-buffs">' + UI.buffTags(ch) + '</div>' +
+    '<dl class="party-skill-list">' + [skills.tSkill, skills.rSkill, skills.dSkill, job.unique].map(skill =>
+      '<dt>' + UI.esc(skill.name) + '</dt><dd>' + UI.esc(skill.desc) + '</dd>').join('') + '</dl>';
+  const canChange = g.phase === 'explore' && !g.chest && !g.pendingFlux && !g.pendingGrowth.length;
+  UI.$('party-change-job').hidden = !canChange;
+  UI.$('party-change-row').hidden = !canChange;
 };
 
 // ステータス名 → 色クラス (CSS の --c-* と対応)
@@ -212,11 +229,38 @@ UI.enemyIcons = function (e) {
 
 // ---- コマンドボタン ----
 // buttons: [{ label, cls, kind, kindClass, disabled, title/help, onClick }]
-UI.renderCommands = function (buttons, caption) {
+UI.renderCommands = function (buttons, caption, canInspect = true) {
   UI.$('cmd-caption').textContent = caption || '';
   const box = UI.$('commands');
   box.innerHTML = '';
+  box.scrollTop = 0;
+  const details = UI.$('command-help-toggle');
+  details.hidden = !canInspect || !buttons.length;
+  const inspecting = () => !details.hidden && details.open;
+  const confirm = UI.$('cmd-confirm');
+  let selected = null;
   let firstHelp = null;
+  const clearSelection = () => {
+    selected?.button.classList.remove('is-picked');
+    selected?.button.setAttribute('aria-pressed', 'false');
+    selected = null;
+    confirm.disabled = true;
+  };
+  clearSelection();
+  details.ontoggle = () => {
+    if (!inspecting()) clearSelection();
+    for (const button of box.querySelectorAll('button')) {
+      if (inspecting()) button.setAttribute('aria-pressed', String(selected?.button === button));
+      else button.removeAttribute('aria-pressed');
+    }
+  };
+  confirm.onclick = (event) => {
+    if (!selected || !inspecting()) return;
+    const { command, button } = selected;
+    clearSelection();
+    button.focus({ preventScroll: true });
+    command.onClick(event);
+  };
   for (const b of buttons) {
     const btn = document.createElement('button');
     const kindClass = b.kindClass || 'other';
@@ -226,17 +270,30 @@ UI.renderCommands = function (buttons, caption) {
     if (b.title) btn.title = b.title;
     btn.setAttribute('aria-describedby', 'cmd-help');
     btn.disabled = !!b.disabled;
-    const showHelp = () => UI.showCommandHelp(b);
+    if (inspecting()) btn.setAttribute('aria-pressed', 'false');
+    const showHelp = () => { if (!selected) UI.showCommandHelp(b); };
     btn.addEventListener('focus', showHelp);
     btn.addEventListener('mouseenter', showHelp);
     btn.addEventListener('click', (ev) => {
-      showHelp();
-      b.onClick(ev);
+      UI.showCommandHelp(b);
+      if (!inspecting()) {
+        b.onClick(ev);
+        return;
+      }
+      clearSelection();
+      selected = { command: b, button: btn };
+      btn.classList.add('is-picked');
+      btn.setAttribute('aria-pressed', 'true');
+      confirm.disabled = false;
     });
     box.appendChild(btn);
     if (!firstHelp && !b.disabled) firstHelp = b;
   }
   if (firstHelp) UI.showCommandHelp(firstHelp);
+  else {
+    UI.$('cmd-help-kind').textContent = '';
+    UI.$('cmd-help-text').textContent = '行動できるまでお待ちください。';
+  }
 };
 
 // hoverしなくても現在のコマンド説明が残る。タップ/キーボード操作でも更新する。

@@ -22,13 +22,25 @@ function init() {
   UI.$('modal-close').addEventListener('click', UI.closeModal);
   UI.$('log-toggle').addEventListener('click', toggleLog);
 
-  // パーティカードのボタン (委譲)
-  UI.$('party').addEventListener('click', (ev) => {
-    const jb = ev.target.closest('.job-btn');
-    const rb = ev.target.closest('.row-btn');
-    if (g.phase !== 'explore') return; // 戦闘中は転職・隊列変更不可
-    if (jb) openJobModal(Number(jb.dataset.member));
-    if (rb) toggleRow(Number(rb.dataset.member));
+  const partyDetail = UI.$('party-detail');
+  UI.$('party').addEventListener('click', (event) => {
+    const card = event.target.closest('.party-card');
+    if (!card) return;
+    partyDetail.dataset.member = card.dataset.member;
+    UI.renderPartyDetail(g, Number(card.dataset.member));
+    partyDetail.showModal();
+  });
+  partyDetail.addEventListener('close', () => {
+    if (UI.$('modal').classList.contains('on')) return;
+    UI.$('party').querySelector('[data-member="' + partyDetail.dataset.member + '"]')?.focus({ preventScroll: true });
+  });
+  UI.$('party-change-job').addEventListener('click', () => {
+    if (g.phase !== 'explore') return;
+    partyDetail.close();
+    openJobModal(Number(partyDetail.dataset.member));
+  });
+  UI.$('party-change-row').addEventListener('click', () => {
+    if (g.phase === 'explore') toggleRow(Number(partyDetail.dataset.member));
   });
 
   buildCreateForm();
@@ -577,7 +589,7 @@ function selectTarget(ch, cb, opts) {
     onClick: () => cb(e),
   }));
   btns.push({ label: 'キャンセル', onClick: () => renderBattleCommands(ch) });
-  UI.renderCommands(btns, '対象を選択');
+  UI.renderCommands(btns, '対象を選択', false);
 }
 
 function selectAlly(ch, cb, includeDead) {
@@ -587,7 +599,7 @@ function selectAlly(ch, cb, includeDead) {
     onClick: () => cb(a),
   }));
   btns.push({ label: 'キャンセル', onClick: () => (g.phase === 'battle' && ch) ? renderBattleCommands(ch) : renderExploreCommands() });
-  UI.renderCommands(btns, '対象を選択');
+  UI.renderCommands(btns, '対象を選択', false);
 }
 
 function resolvePlayerAttack(ch, target, opts) {
@@ -1119,7 +1131,7 @@ function showInitialJobGuide() {
   const jobNames = unlocked.map(id => UI.esc(DATA.JOBS[id].name)).join(' / ');
   UI.modal('転職できます',
     '<p class="job-hint">解放されたジョブ：<b>' + jobNames + '</b></p>' +
-    '<p>キャラ枠の「Novice」を押すと、そのキャラが就ける職と各職の条件を確認できます。</p>');
+    '<p>仲間の枠を開いて「転職」を押すと、その仲間が就ける職と各職の条件を確認できます。</p>');
 }
 
 function toggleRow(idx) {
