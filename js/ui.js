@@ -38,12 +38,21 @@ UI.log = function (msg, cls) {
 UI.renderHeader = function (g) {
   UI.$('hd-floor').textContent = 'B' + g.floor + 'F';
   UI.$('hd-life').textContent = g.life;
-  UI.$('hd-life').className = g.life <= 10 ? 'danger' : '';
+  const meter = UI.$('life-meter');
+  meter.max = DATA.CONST.LIFE_START;
+  meter.value = g.life;
+  meter.dataset.reserve = g.life <= 10 ? 'critical' : g.life <= 24 ? 'low' : 'steady';
+  UI.$('hd-life').classList.toggle('life-critical', g.life <= 10);
+  UI.$('dungeon-scene').dataset.region = g.floor >= 8 ? 'deep' : g.floor >= 4 ? 'middle' : 'upper';
+  UI.$('scene-round').textContent = g.battle ? 'ラウンド ' + g.battle.round : '';
   UI.$('hd-explore').textContent = g.exploreCount;
   UI.$('hd-stairs').textContent = g.stairsFound ? '発見済' : '未発見';
   UI.$('scene-depth').textContent = 'DEPTH / ' + String(g.floor).padStart(2, '0');
   UI.$('scene-title').textContent = g.floor === 1 ? '深淵への入口' : '地下' + g.floor + '階の迷宮';
-  UI.$('scene-description').textContent = g.stairsFound ? '下層へ続く階段を見つけた。進むかどうかは、あなた次第。' : '静寂の奥に、まだ見ぬ道が続いている。';
+  const nextBoss = DATA.CONST.BOSS_FLOORS[g.floor + 1];
+  UI.$('scene-description').textContent = g.stairsFound
+    ? (nextBoss ? '階段の先に ' + DATA.ENEMIES[nextBoss].name + ' の気配。' : '下層へ続く階段を発見。')
+    : '探索を続けて、下層への階段を探す。';
 };
 
 // ---- パーティパネル ----
@@ -148,14 +157,24 @@ UI.renderEnemies = function (g) {
       (e.charging && e.hp > 0 ? ' charging' : '');
     const pct = Math.max(0, e.hp / e.maxhp * 100);
     const art = UI.enemyArt(e.id);
-    const trait = (DATA.ENEMIES[e.id] && DATA.ENEMIES[e.id].trait) || '';
+    const chargeTarget = e.hp > 0 && e.charging ? g.party[e.charging.memberIdx] : null;
+    let intent = chargeTarget ? '強打の構え → ' + UI.esc(chargeTarget.name) : '';
+    if (e.hp > 0 && e.healing) intent = '次の手番に回復 → ' + UI.esc(e.healing.name);
+    if (e.hp > 0 && e.marked) {
+      intent = '第' + e.marked.due + 'ラウンドに狙撃 → ' + UI.esc(g.party[e.marked.memberIdx].name);
+    }
+    if (e.hp > 0 && e.runeTarget) intent = '次の手番に刻印魔弾 → ' + UI.esc(e.runeTarget.name);
+    if (e.hp > 0 && e.ward) intent = '魔法結界 · 次の魔法を' + Math.round(e.ai.ward * 100) + '%軽減';
+    const definition = DATA.ENEMIES[e.id];
     el.innerHTML =
       '<div class="e-art">' + art +
       (e.hp <= 0 ? '<div class="e-defeated">✕</div>' : '') + '</div>' +
       '<div class="e-icons">' + UI.enemyIcons(e) + '</div>' +
       '<div class="e-name">' + e.name + '</div>' +
-      '<div class="e-lv">Lv' + e.level + (e.boss ? ' · BOSS' : '') + '</div>' +
-      (trait ? '<div class="e-trait"><b>特徴</b> ' + UI.esc(trait) + '</div>' : '') +
+      '<div class="e-lv">Lv' + e.level + (e.boss ? ' · BOSS' :
+        (definition.tier === 2 ? ' · クラス2' : '')) + '</div>' +
+      (intent ? '<div class="e-intent">' + intent + '</div>' : '') +
+      (definition.trait ? '<div class="e-trait"><b>特徴</b> ' + UI.esc(definition.trait) + '</div>' : '') +
       '<div class="bar hp"><div class="fill" style="width:' + pct + '%"></div>' +
       '<span>' + Math.max(0, e.hp) + '/' + e.maxhp + '</span></div>';
     el.dataset.enemy = i;
@@ -165,6 +184,14 @@ UI.renderEnemies = function (g) {
 
 // 4×2 のアトラスをSVGの表示範囲で切り出す。未知の敵は既存のSVGへフォールバック。
 UI.enemyArt = function (id) {
+  const class2 = ['gate_sentinel', 'lantern_mendicant', 'needle_stalker',
+    'glyph_reaper', 'cinder_jackal', 'votive_turtle'].indexOf(id);
+  if (class2 >= 0) {
+    const atlas = class2 < 3 ? 'bestiary-class2.png' : 'bestiary-class2-depths.png';
+    return '<svg class="enemy-illustration class2-art" viewBox="0 0 512 590" aria-hidden="true">' +
+      '<svg viewBox="' + (class2 % 3 * 512) + ' 190 512 590" overflow="hidden">' +
+      '<image href="assets/' + atlas + '" width="1536" height="1024"/></svg></svg>';
+  }
   const ids = ['slime', 'bat', 'skeleton', 'magician', 'golem', 'bee', 'overlord', 'dungeonlord'];
   const index = ids.indexOf(id);
   if (index < 0) return '<svg viewBox="0 0 64 64" aria-hidden="true">' + (DATA.ART[id] || '') + '</svg>';

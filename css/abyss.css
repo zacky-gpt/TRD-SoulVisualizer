@@ -812,9 +812,6 @@ button:disabled {
     font-size:8px;
     letter-spacing:1px
   }
-  .scene-bottom span:last-child {
-    display:none
-  }
   .section-label {
     margin-top:13px
   }
@@ -989,3 +986,63 @@ button:disabled {
   height:512px;
   filter:none
 }
+
+.e-art .class2-art>svg {
+  width:512px;
+  height:590px;
+}
+
+/* Expedition status and combat telegraphs */
+#header .life-readout {
+  display: grid;
+  gap: 3px;
+  min-width: clamp(74px, 13vw, 132px);
+  align-self: center;
+}
+#header .life-critical {
+  color: #ffaba0;
+}
+#life-meter {
+  --reserve: #89bba4;
+  display: block;
+  width: 100%;
+  height: 6px;
+  appearance: none;
+}
+#life-meter[data-reserve="low"] { --reserve: #dfb06b; }
+#life-meter[data-reserve="critical"] { --reserve: #e37f76; }
+#life-meter::-webkit-meter-bar {
+  border: 0;
+  border-radius: 2px;
+  background: #050e11;
+}
+#life-meter::-webkit-meter-optimum-value {
+  border-radius: 2px;
+  background: var(--reserve);
+}
+#life-meter::-moz-meter-bar {
+  background: var(--reserve);
+}
+.is-explore #dungeon-scene[data-region="middle"] {
+  background-image: linear-gradient(90deg, #211708b8, #886b3733),
+    linear-gradient(0deg, #100e09e8, transparent 62%), url('../assets/abyss-gate.png');
+  background-position: center, center, center 48%;
+}
+.is-explore #dungeon-scene[data-region="deep"] {
+  background-image: linear-gradient(90deg, #1a0d1ed9, #51263b55),
+    linear-gradient(0deg, #100814ed, transparent 68%), url('../assets/abyss-gate.png');
+  background-position: center, center, center 39%;
+}
+.e-intent {
+  margin: 4px 0;
+  padding: 3px 5px;
+  border-left: 2px solid #e5ac6e;
+  background: #51332ae0;
+  color: #ffe2b6;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.job-pick.locked { opacity: .82; }
+.job-pick .job-gap { color: #f1bb83; }

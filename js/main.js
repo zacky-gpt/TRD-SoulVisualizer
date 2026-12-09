@@ -11,7 +11,11 @@ const g = new GameState();
 function init() {
   UI.$('btn-newgame').addEventListener('click', showCreate);
   UI.$('btn-continue').addEventListener('click', () => {
-    if (g.load()) { g.phase = 'explore'; enterGame(); UI.log('冒険を再開した。'); }
+    if (!g.load()) return;
+    g.phase = 'explore';
+    enterGame();
+    UI.log('冒険を再開した。');
+    if (!startFloorBoss()) afterEventSettled();
   });
   UI.$('btn-continue').disabled = !GameState.hasSave();
   UI.$('btn-start').addEventListener('click', startNewGame);
@@ -113,9 +117,9 @@ function updateCreatePreview(i) {
   const s = Logic.calcStats(ch);
   const hp = Logic.calcMaxHP(ch, s), mp = Logic.calcMaxMP(ch, s);
   const st = (k) => '<span class="' + UI.sc(k) + '">' + k + ' ' + s[k] + '</span>';
-  // 就ける見込みのジョブ (軸条件のみ / レベル条件は無視して目標として提示)
   const fit = Object.values(DATA.JOBS).filter(j =>
-    j.req && Logic.meetsReq({ level: 99, axes }, j.req)).map(j => j.name);
+    j.req && Logic.meetsReq({ level: j.req.level || 1, axes }, j.req))
+    .map(j => j.name + (j.req.level ? ' (Lv' + j.req.level + '～)' : ''));
   UI.$('cr-prev-' + i).innerHTML =
     '<b>HP</b> ' + hp + ' <b>MP</b> ' + mp + ' / ' +
     [st('STR'), st('INT'), st('VIT'), st('AGI'), st('DEX'), st('MND')].join(' ') +
@@ -159,9 +163,12 @@ function renderAll(activeIdx) {
 // 探索フェーズ
 // ------------------------------------------------------------
 function renderExploreCommands() {
+  const { EXPLORE_COST, REST_COST } = DATA.CONST;
   const btns = [
-    { label: '探索する', cls: 'primary', onClick: doExplore, title: '寿命-1。何かが起こる' },
-    { label: '休息する', onClick: doRest, title: '寿命-2。HP/MP回復 (MND依存)' },
+    { label: '探索する', kind: '寿命 −' + EXPLORE_COST, cls: 'primary', onClick: doExplore,
+      title: '周囲を調べる。階段は探索2回目から見つかる。' },
+    { label: '休息する', kind: '寿命 −' + REST_COST, onClick: doRest,
+      title: '生存者のHPとMPを回復する。回復量は各自のMNDに応じて増える。' },
   ];
   if (g.stairsFound) {
     btns.push({ label: '▼ 降りる', cls: 'descend', onClick: doDescend });
@@ -171,12 +178,11 @@ function renderExploreCommands() {
 }
 
 function doExplore() {
-  if (!g.spendLife(1)) return gameOver('寿命が尽きた...');
+  if (!g.spendLife(DATA.CONST.EXPLORE_COST)) return gameOver('寿命が尽きた...');
   g.tickTime();
   g.exploreCount++;
 
-  // 階段発見 (Pity: 独立判定)
-  if (!g.stairsFound && Math.random() < g.exploreCount * DATA.EXPLORE.stairsPity) {
+  if (!g.stairsFound && Math.random() < (g.exploreCount - 1) * DATA.EXPLORE.stairsPity) {
     g.stairsFound = true;
     UI.log('下り階段を発見した！', 'good');
   }
@@ -219,13 +225,15 @@ function doDescend() {
   UI.log('=== B' + g.floor + 'F へ降りた ===', 'sys');
   g.save();
   renderAll();
+  if (!startFloorBoss()) renderExploreCommands();
+}
+
+function startFloorBoss() {
   const bossId = DATA.CONST.BOSS_FLOORS[g.floor];
-  if (bossId && !g.bossDefeated[g.floor]) {
-    UI.log('強大な気配……！', 'bad');
-    startBattle([Logic.makeEnemy(bossId, g.floor)]);
-  } else {
-    renderExploreCommands();
-  }
+  if (!bossId || g.bossDefeated[g.floor]) return false;
+  UI.log('強大な気配……！', 'bad');
+  startBattle([Logic.makeEnemy(bossId, g.floor)]);
+  return true;
 }
 
 // ------------------------------------------------------------
@@ -355,10 +363,15 @@ function triggerTrap() {
   renderAll();
 }
 
+function recoverLifeFromClock(action) {
+  const recovery = DATA.CONST.CLOCK_RECOVERY;
+  g.life += recovery;
+  UI.log('Clock を' + action + '。時を継ぎ足した…… (寿命+' + recovery + ')', 'good');
+}
+
 function chestLoot() {
   if (Math.random() < 0.15) {
-    g.life += 10;
-    UI.log('Clock を見つけた。時を継ぎ足した…… (寿命+10)', 'good');
+    recoverLifeFromClock('見つけた');
   } else {
     const pool = Object.keys(DATA.ITEMS).filter(id => (g.items[id] || 0) < DATA.ITEMS[id].max);
     if (pool.length === 0) {
@@ -378,22 +391,33 @@ function chestLoot() {
 // ------------------------------------------------------------
 // 戦闘フェーズ
 // ------------------------------------------------------------
-function makeEncounter() {
+function makeEncounter(includeClass2 = true, includeLateClass2 = includeClass2) {
   const table = DATA.FLOOR_TABLE[Math.min(g.floor, 10) - 1];
-  // 3人パーティ向け: 複数出現を積極化 (2体が標準、深層は3体も)
-  const count = 1 + (Math.random() < Math.min(0.9, 0.3 + g.floor * 0.07) ? 1 : 0) +
-    (g.floor >= 4 && Math.random() < 0.35 ? 1 : 0);
-  const enemies = [];
-  for (let i = 0; i < count; i++) {
-    enemies.push(Logic.makeEnemy(table[Math.floor(Math.random() * table.length)], g.floor));
+  // 序盤は敵の特性を1体ずつ学び、深層では組み合わせに対処する。
+  const pairChance = Math.min(0.95, (g.floor - 1) * 0.14);
+  const count = 1 + (Math.random() < pairChance ? 1 : 0) +
+    (g.floor >= 6 && Math.random() < 0.35 ? 1 : 0);
+  const ids = Array.from({ length: count }, () => pickRandom(table));
+  if (includeClass2 && g.floor >= 6 && count >= 2) {
+    const replacement = DATA.LATE_CLASS2_ENCOUNTERS[ids[1]];
+    if (includeLateClass2 && replacement && g.floor >= replacement.floor) {
+      ids[1] = replacement.id;
+    } else {
+      ids[0] = DATA.CLASS2_ENCOUNTERS[ids[0]] || ids[0];
+      if (ids[0] === 'gate_sentinel' && ids[1] === 'magician') ids[1] = 'lantern_mendicant';
+    }
   }
-  return enemies;
+  return ids.map(id => Logic.makeEnemy(id, g.floor));
 }
 
 function startBattle(enemies) {
   g.phase = 'battle';
   g.battle = { enemies, queue: [], round: 0 };
   UI.log('--- 戦闘開始: ' + enemies.map(e => e.name).join(', ') + ' ---', 'sys');
+  for (const enemy of enemies) {
+    if (enemy.ai.markedStrike && g.floor >= 8) markStrikeTarget(enemy, 2);
+    if (enemy.ai.ward) enemy.ward = true;
+  }
   renderAll();
   startRound();
 }
@@ -420,7 +444,8 @@ function processQueue() {
   if (unit.hp <= 0) return processQueue();
   if (unit.isEnemy) {
     renderAll();
-    setTimeout(() => { enemyAct(unit); }, 350);
+    UI.renderCommands([], unit.name + ' の手番');
+    setTimeout(() => { if (g.battle === b) enemyAct(unit); }, 350);
   } else {
     unit.stance = null; // 防御姿勢は自分の手番開始で解除
     renderAll(g.party.indexOf(unit));
@@ -565,8 +590,28 @@ function selectAlly(ch, cb, includeDead) {
   UI.renderCommands(btns, '対象を選択');
 }
 
-function execAttack(ch, target, opts) {
+function resolvePlayerAttack(ch, target, opts) {
   const res = Logic.resolveAttack(ch, target, opts);
+  if (opts.atkType === 'mag' && res.dmg > 0) {
+    const ward = aliveEnemies().find(enemy => enemy.ward);
+    if (ward) {
+      ward.ward = false;
+      res.dmg = Math.max(1, Math.floor(res.dmg * (1 - ward.ai.ward)));
+      res.log.push(ward.name + ' の結界が魔法を弱めて消えた！');
+    }
+  }
+  if (target.ai?.heal && opts.atkType !== 'mag' && res.dmg > 0) {
+    const guard = aliveEnemies().find(enemy => enemy.ai.cover);
+    if (guard) {
+      res.dmg = Math.max(1, Math.floor(res.dmg * guard.ai.cover));
+      res.log.push(guard.name + ' が ' + target.name + ' をかばった！');
+    }
+  }
+  return res;
+}
+
+function execAttack(ch, target, opts) {
+  const res = resolvePlayerAttack(ch, target, opts);
   for (const l of res.log) UI.log(l);
   if (res.evaded) {
     UI.log(ch.name + ' の' + (opts.label || '攻撃') + 'は避けられた！');
@@ -595,8 +640,9 @@ function execHeal(ch, ally, skill) {
 }
 
 function execUnique(ch, uq) {
-  ch.cd[uq.id] = uq.cd;
+  if (ch.cd[uq.id] > 0) return;
   if (uq.type === 'buff') {
+    ch.cd[uq.id] = uq.cd;
     if (uq.id === 'guts') {
       ch.buffs.push({ id: 'guts', name: 'Guts', turns: uq.dur + 1 });
       UI.log(ch.name + ' は食いしばりの構え！ (' + uq.dur + 'T)', 'good');
@@ -609,6 +655,7 @@ function execUnique(ch, uq) {
     }
     afterPlayerAction(ch);
   } else if (uq.type === 'healAll') {
+    ch.cd[uq.id] = uq.cd;
     const jm = (DATA.JOBS[ch.job].passive.heal || 1);
     for (const a of g.alive()) {
       const amount = Math.floor(a.maxhp * uq.ratio * jm);
@@ -618,17 +665,20 @@ function execUnique(ch, uq) {
     UI.log(ch.name + ' の ' + uq.name + '！ パーティ全体が大きく回復した。', 'good');
     afterPlayerAction(ch);
   } else if (uq.target === 'all') {
+    ch.cd[uq.id] = uq.cd;
     for (const e of aliveEnemies()) {
-      const res = Logic.resolveAttack(ch, e, { atkType: uq.atkType, pwr: uq.pwr, sure: true });
+      const res = resolvePlayerAttack(ch, e, { atkType: uq.atkType, pwr: uq.pwr, sure: true });
+      for (const line of res.log) UI.log(line);
       applyDamage(e, res.dmg, ch.name + ' の ' + uq.name);
     }
     afterPlayerAction(ch);
   } else {
     selectTarget(ch, t => {
+      ch.cd[uq.id] = uq.cd;
       const hits = uq.hits || 1;
-      for (let i = 0; i < hits && t.hp > 0; i++) {
-        const res = Logic.resolveAttack(ch, t, {
-          atkType: uq.atkType, pwr: uq.pwr, base: uq.base, critBonus: uq.critBonus, label: uq.name,
+      for (let i = 0; i < hits && t.hp > 0 && ch.hp > 0; i++) {
+        const res = resolvePlayerAttack(ch, t, {
+          atkType: uq.atkType, pwr: uq.pwr, base: uq.base, sure: uq.sure, critBonus: uq.critBonus, forceCrit: uq.forceCrit, label: uq.name,
         });
         for (const l of res.log) UI.log(l);
         if (res.evaded) {
@@ -673,10 +723,107 @@ function afterPlayerAction(ch) {
 
 const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
+function lowestHealth(units) {
+  return units.reduce((weakest, unit) => unit.hp / unit.maxhp < weakest.hp / weakest.maxhp ? unit : weakest);
+}
+
+function markStrikeTarget(enemy, round) {
+  const target = lowestHealth(g.alive());
+  enemy.marked = { memberIdx: g.party.indexOf(target), due: round };
+  UI.log(enemy.name + ' が ' + target.name + ' に狙いを定めた。第' + round + 'ラウンドに狙撃！', 'bad');
+}
+
+// 発動した技は敵の手番を消費する。予告だけなら通常の行動を続ける。
+function useEnemyTechnique(enemy) {
+  if (enemy.healing) {
+    const target = enemy.healing;
+    enemy.healing = null;
+    if (target.hp > 0) {
+      const amount = Math.min(target.maxhp - target.hp, Math.floor(target.maxhp * enemy.ai.heal));
+      target.hp += amount;
+      UI.log(enemy.name + ' の水灯が ' + target.name + ' のHPを ' + amount + ' 回復。', 'bad');
+    } else {
+      UI.log(enemy.name + ' の回復は対象を失った。');
+    }
+    return true;
+  }
+
+  if (enemy.ai.heal) {
+    const target = lowestHealth(aliveEnemies());
+    if (target.hp <= target.maxhp * 0.9) {
+      enemy.healing = target;
+      UI.log(enemy.name + ' が ' + target.name + ' の回復を準備した！', 'bad');
+    }
+  }
+
+  if (enemy.marked && enemy.marked.due <= g.battle.round) {
+    const target = g.party[enemy.marked.memberIdx];
+    enemy.marked = null;
+    if (target?.hp > 0) {
+      const strike = Logic.resolveAttack(enemy, target, { atkType: 'phys', pwr: enemy.ai.markedStrike, base: 'DEX2' });
+      for (const line of strike.log) UI.log(line);
+      if (strike.hit) applyDamage(target, strike.dmg, enemy.name + ' の紫針');
+      else UI.log(target.name + ' は紫針を回避！', 'good');
+      if (strike.counter) applyDamage(enemy, strike.counter, target.name + ' の反撃');
+    } else {
+      UI.log(enemy.name + ' の狙撃は対象を失った。');
+    }
+    return true;
+  }
+
+  if (enemy.ai.markedStrike && !enemy.marked && g.battle.round % 3 === 1) {
+    markStrikeTarget(enemy, g.battle.round + 1);
+  }
+  if (enemy.ai.rune) {
+    if (enemy.runeTarget) {
+      const target = enemy.runeTarget;
+      enemy.runeTarget = null;
+      if (target.hp > 0) {
+        const strike = Logic.resolveAttack(enemy, target, { atkType: 'mag', pwr: enemy.ai.rune, critBonus: 0.15 });
+        for (const line of strike.log) UI.log(line);
+        applyDamage(target, strike.dmg, enemy.name + ' の刻印魔弾');
+      } else {
+        UI.log(enemy.name + ' の刻印は対象を失った。');
+      }
+      return true;
+    }
+    if (g.battle.round % 3 === 1) {
+      enemy.runeTarget = lowestHealth(g.alive());
+      UI.log(enemy.name + ' が ' + enemy.runeTarget.name + ' に刻印を刻んだ！', 'bad');
+      return true;
+    }
+  }
+
+  if (enemy.ai.pounce && g.battle.round % 3 === 1) {
+    const target = pickRandom(g.frontRow());
+    UI.log(enemy.name + ' の熾火の連牙！', 'bad');
+    for (let hit = 0; hit < 2 && enemy.hp > 0 && target.hp > 0; hit++) {
+      const strike = Logic.resolveAttack(enemy, target, { atkType: 'phys', pwr: enemy.ai.pounce });
+      for (const line of strike.log) UI.log(line);
+      if (strike.hit) applyDamage(target, strike.dmg, enemy.name + ' の連牙');
+      if (strike.counter) applyDamage(enemy, strike.counter, target.name + ' の反撃');
+    }
+    return true;
+  }
+
+  if (enemy.ai.ward && !enemy.ward && g.battle.round % 3 === 0) {
+    enemy.ward = true;
+    UI.log(enemy.name + ' が魔法を防ぐ結界を張った。', 'bad');
+    return true;
+  }
+
+  return false;
+}
+
 // ---- 敵の手番 ----
 function enemyAct(e) {
   if (!g.battle || e.hp <= 0) return processQueue();
   let opts, target;
+  if (useEnemyTechnique(e)) {
+    renderAll();
+    if (!checkWipe() && !checkBattleEnd()) processQueue();
+    return;
+  }
 
   // ---- タメ攻撃の解放 (前ターンに予告済み) ----
   if (e.charging) {
@@ -702,6 +849,11 @@ function enemyAct(e) {
   }
 
   const ai = e.ai || {};
+  if (ai.regen && e.hp < e.maxhp) {
+    const amount = Math.min(e.maxhp - e.hp, Math.ceil(e.maxhp * ai.regen));
+    e.hp += amount;
+    UI.log(e.name + ' は再生した。HP+' + amount, 'bad');
+  }
 
   // ---- 全体魔法 / 単体魔法 (必中・回避もカウンターも起きない) ----
   if (ai.magic && Math.random() < ai.magic) {
@@ -781,8 +933,7 @@ function victory() {
   g.gainExp(exp, m => UI.log(m, 'good'));
   // ドロップ
   if (Math.random() < 0.10) {
-    g.life += 10;
-    UI.log('Clock を拾った。時を継ぎ足した…… (寿命+10)', 'good');
+    recoverLifeFromClock('拾った');
   } else if (Math.random() < 0.30) {
     const pool = Object.keys(DATA.ITEMS).filter(id => (g.items[id] || 0) < DATA.ITEMS[id].max);
     if (pool.length) {
@@ -925,28 +1076,32 @@ function useItem(id, battleActor) {
 // ------------------------------------------------------------
 function openJobModal(idx) {
   const ch = g.party[idx];
-  let html = '<p class="modal-note">' + UI.esc(ch.name) + ' — T:' + ch.axes.T +
-    ' D:' + ch.axes.D + ' R:' + ch.axes.R + '</p>';
+  let html = '<p class="modal-note">' + UI.esc(ch.name) + ' Lv' + ch.level + ' — T:' +
+    ch.axes.T + ' D:' + ch.axes.D + ' R:' + ch.axes.R + '</p>';
   for (const job of Object.values(DATA.JOBS)) {
-    const unlocked = g.unlockedJobs.includes(job.id);
-    const reqTxt = Logic.reqText(job.req);
-    if (unlocked) {
-      const cur = ch.job === job.id;
-      html += '<button class="job-pick' + (cur ? ' current' : '') + '" data-job="' + job.id +
-        '" data-member="' + idx + '"' + (cur ? ' disabled' : '') + '>' +
-        '<b>' + job.name + '</b>' + (cur ? ' (現在)' : '') +
-        '<span>' + job.desc + ' 固有技: ' + job.unique.name + '</span></button>';
+    const current = ch.job === job.id;
+    const eligible = Logic.meetsReq(ch, job.req);
+    const gaps = Logic.jobGaps(ch, job.req);
+    const status = current ? ' (現在)' : '';
+    const details = '<b>' + job.name + status + '</b>' +
+      '<span>' + Logic.reqText(job.req) + '</span>' +
+      (gaps.length ? '<span class="job-gap">必要な成長：' + gaps.join(' / ') + '</span>' : '') +
+      '<span>' + job.desc + '</span>' +
+      '<span>★' + job.unique.name + ' (CD' + job.unique.cd + ') — ' + job.unique.desc + '</span>';
+    if (current || eligible) {
+      html += '<button class="job-pick' + (current ? ' current' : '') + '" data-job="' + job.id +
+        '"' + (current ? ' disabled' : '') + '>' + details + '</button>';
     } else {
-      const tier = job.priority >= 3 ? '上級職 (2軸)' : '特化職 (1軸)';
-      html += '<div class="job-pick locked"><b>？？？ <small>' + tier + '</small></b>' +
-        '<span>条件: ' + reqTxt + '</span></div>';
+      html += '<div class="job-pick locked">' + details + '</div>';
     }
   }
   UI.modal('クラスチェンジ', html);
-  for (const btn of document.querySelectorAll('.job-pick[data-job]')) {
+  for (const btn of document.querySelectorAll('.job-pick[data-job]:enabled')) {
     btn.addEventListener('click', () => {
-      const c = g.party[Number(btn.dataset.member)];
-      c.job = btn.dataset.job;
+      const c = g.party[idx];
+      const job = DATA.JOBS[btn.dataset.job];
+      if (g.phase !== 'explore' || !job || !Logic.meetsReq(c, job.req)) return;
+      c.job = job.id;
       GameState.refreshStats(c, false);
       UI.log(c.name + ' は ' + DATA.JOBS[c.job].name + ' になった！', 'sys');
       UI.closeModal();
@@ -964,7 +1119,7 @@ function showInitialJobGuide() {
   const jobNames = unlocked.map(id => UI.esc(DATA.JOBS[id].name)).join(' / ');
   UI.modal('転職できます',
     '<p class="job-hint">解放されたジョブ：<b>' + jobNames + '</b></p>' +
-    '<p>Noviceのキャラは転職できます。この案内を閉じ、キャラ枠の「Novice」を押してジョブを選んでください。</p>');
+    '<p>キャラ枠の「Novice」を押すと、そのキャラが就ける職と各職の条件を確認できます。</p>');
 }
 
 function toggleRow(idx) {

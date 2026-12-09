@@ -43,7 +43,10 @@
   <div class="game-masthead"><span class="game-brand">⬡ TDR—HEX <small>深淵の迷宮</small></span><span class="eyebrow">EXPEDITION RECORD</span></div>
   <div id="header">
     <span class="h-item" id="hd-floor">B1F</span>
-    <span class="h-item">寿命 <b id="hd-life">50</b></span>
+    <div class="h-item life-readout">
+      <span id="life-label">寿命 <b id="hd-life">—</b></span>
+      <meter id="life-meter" aria-labelledby="life-label" min="0" max="1" value="0"></meter>
+    </div>
     <span class="h-item">探索 <b id="hd-explore">0</b>回</span>
     <span class="h-item">階段 <b id="hd-stairs">未発見</b></span>
   </div>
@@ -51,7 +54,7 @@
     <div class="scene-top"><span id="scene-mode">EXPLORATION</span><span id="scene-depth">DEPTH / 01</span></div>
     <div class="scene-intro"><span class="eyebrow">BEYOND THE LIGHT</span><h2 id="scene-title">深淵への入口</h2><p id="scene-description">静寂の奥に、まだ見ぬ道が続いている。</p></div>
     <div id="enemies"></div>
-    <div class="scene-bottom"><span id="scene-status">◇ 探索中</span><span>THE ABYSS REMEMBERS</span></div>
+    <div class="scene-bottom"><span id="scene-status">◇ 探索中</span><span id="scene-round"></span></div>
   </section>
   <div class="section-label"><span>冒険の記録</span><span>CHRONICLE</span></div>
   <button id="log-toggle" type="button" aria-controls="log" aria-expanded="false">ログをすべて見る</button>
