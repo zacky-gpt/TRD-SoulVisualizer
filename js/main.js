@@ -22,6 +22,12 @@ function init() {
   UI.$('modal-close').addEventListener('click', UI.closeModal);
   UI.$('log-toggle').addEventListener('click', toggleLog);
 
+  // コマンドの段数が増えてログが縮んでも最新の行を残す。
+  const log = UI.$('log');
+  new ResizeObserver(() => {
+    if (!log.classList.contains('expanded')) log.scrollTop = log.scrollHeight;
+  }).observe(log);
+
   const partyDetail = UI.$('party-detail');
   UI.$('party').addEventListener('click', (event) => {
     const card = event.target.closest('.party-card');
@@ -269,13 +275,18 @@ function startFlux() {
       label: '踏ん張る (寿命-' + DATA.EXPLORE.fluxResistCost + ')', onClick: resistFlux,
       title: '寿命を消費して変動を無効化する',
     },
-  ], '魂が揺らいでいる——');
+  ], '磁場変動 · ' + ch.name);
+  UI.showFlux(ch, f, fluxValue(ch, f));
+}
+
+function fluxValue(ch, f) {
+  return Math.max(0, Math.min(100, ch.axes[f.axis] + f.delta));
 }
 
 function acceptFlux() {
   const f = g.pendingFlux;
   const ch = g.party[f.memberIdx];
-  ch.axes[f.axis] = Math.max(0, Math.min(100, ch.axes[f.axis] + f.delta));
+  ch.axes[f.axis] = fluxValue(ch, f);
   GameState.refreshStats(ch, false);
   g.checkUnlocks(ch, m => UI.log(m, 'good'));
   UI.log(ch.name + ' の ' + f.axis + '軸 → ' + ch.axes[f.axis], 'flux');

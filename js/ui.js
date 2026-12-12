@@ -47,6 +47,11 @@ UI.renderHeader = function (g) {
   meter.dataset.reserve = g.life <= 10 ? 'critical' : g.life <= 24 ? 'low' : 'steady';
   UI.$('hd-life').classList.toggle('life-critical', g.life <= 10);
   UI.$('dungeon-scene').dataset.region = g.floor >= 8 ? 'deep' : g.floor >= 4 ? 'middle' : 'upper';
+  if (g.battle) {
+    const next = g.battle.queue.filter(unit => unit.hp > 0).slice(0, 2);
+    UI.$('scene-status').textContent = next.length
+      ? '次  ' + next.map(unit => unit.name).join(' → ') : 'ラウンド最後の手番';
+  }
   UI.$('scene-round').textContent = g.battle ? 'ラウンド ' + g.battle.round : '';
   UI.$('hd-explore').textContent = g.exploreCount;
   UI.$('hd-stairs').textContent = g.stairsFound ? '発見済' : '未発見';
@@ -187,13 +192,23 @@ UI.renderEnemies = function (g) {
       '<div class="e-art">' + art +
       (e.hp <= 0 ? '<div class="e-defeated">✕</div>' : '') + '</div>' +
       '<div class="e-icons">' + UI.enemyIcons(e) + '</div>' +
-      '<div class="e-name">' + e.name + '</div>' +
+      '<div class="e-name"></div>' +
       '<div class="e-lv">Lv' + e.level + (e.boss ? ' · BOSS' :
         (definition.tier === 2 ? ' · クラス2' : '')) + '</div>' +
       (intent ? '<div class="e-intent">' + intent + '</div>' : '') +
       (definition.trait ? '<div class="e-trait"><b>特徴</b> ' + UI.esc(definition.trait) + '</div>' : '') +
       '<div class="bar hp"><div class="fill" style="width:' + pct + '%"></div>' +
       '<span>' + Math.max(0, e.hp) + '/' + e.maxhp + '</span></div>';
+    const info = document.createElement('button');
+    info.type = 'button';
+    info.className = 'enemy-info';
+    info.textContent = e.name;
+    info.setAttribute('aria-label', e.name + ' の詳細');
+    info.onclick = () => UI.modal(e.name + ' · Lv' + e.level,
+      '<p>HP ' + Math.max(0, e.hp) + ' / ' + e.maxhp + '</p>' +
+      (intent ? '<p class="e-intent">' + intent + '</p>' : '') +
+      '<p>' + UI.esc(definition.trait || '特殊な特性なし') + '</p>');
+    el.querySelector('.e-name').replaceChildren(info);
     el.dataset.enemy = i;
     area.appendChild(el);
   });
@@ -315,4 +330,25 @@ UI.esc = function (s) {
   return String(s).replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   })[c]);
+};
+
+
+UI.showFlux = function (ch, flux, next) {
+  const row = document.createElement('div');
+  row.className = 'flux-axes';
+  for (const key of ['T', 'D', 'R']) {
+    const cell = document.createElement('span');
+    cell.textContent = key + ' ' + ch.axes[key];
+    if (key === flux.axis) {
+      const axis = DATA.AXIS_INFO[key];
+      const direction = flux.delta > 0 ? axis.high : axis.low;
+      cell.className = 'changing';
+      cell.textContent += ' → ' + next;
+      const note = document.createElement('small');
+      note.textContent = next === ch.axes[key] ? '変化なし' : direction + ' 寄り';
+      cell.append(note);
+    }
+    row.append(cell);
+  }
+  UI.$('cmd-caption').append(row);
 };

@@ -1305,3 +1305,99 @@ button:disabled {
     font-size:.65rem;
   }
 }
+
+/* 磁場変動の比較はログを開かずに選択肢の直上で行う */
+.flux-axes {
+  display:flex;
+  gap:5px;
+  margin-top:5px;
+  font-variant-numeric:tabular-nums;
+}
+.flux-axes span {
+  flex:1;
+  display:grid;
+  place-content:center;
+  text-align:center;
+  padding:5px;
+  background:#0a1518;
+  border:1px solid #718a8044;
+}
+.flux-axes .changing {
+  flex:2;
+  color:#f4d694;
+  border-color:#b69960;
+  background:#302a1c;
+}
+.flux-axes small { font-size:.8rem; color:#ede1c5; }
+#screen-game .enemy-info {
+  padding:0;
+  font:inherit;
+  min-height:24px;
+  border:0;
+  color:inherit;
+  background:transparent;
+  text-decoration:underline dotted #c5b78999;
+  text-underline-offset:3px;
+  cursor:pointer;
+}
+#game-view { container: play / size; }
+#screen-game #game-view:not(:has(.expanded)) {
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr);
+}
+#screen-game #game-view section[aria-labelledby="log-label"] {
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+#screen-game #log:not(.expanded) {
+  flex:1;
+  min-height:0;
+  height:auto;
+  margin:0;
+  overflow-y:auto;
+}
+#screen-game.is-battle #enemies { align-items:stretch; }
+#screen-game.is-battle .enemy { display:flex; flex-direction:column; }
+#screen-game.is-battle .enemy .bar { margin-top:auto; }
+@media (max-height:800px), (max-width:600px) {
+  #screen-game .game-masthead { display:none; }
+  #screen-game.active { padding-top:5px; gap:4px; }
+}
+@container play (height < 560px) {
+  #screen-game #dungeon-scene { min-height:0; }
+  #screen-game .scene-intro { padding:38px 18px; }
+  #screen-game .section-label { display:none; }
+  #screen-game #enemies.on { margin:6px 5px 28px; gap:6px; }
+  #screen-game.is-battle .scene-top { display:none; }
+  #screen-game .scene-bottom { bottom:5px; }
+  #screen-game.is-battle .enemy .e-trait { display:none; }
+  #screen-game.is-battle #enemies .enemy .e-art { height:clamp(48px, 100cqh - 287px, 135px); }
+  #screen-game.is-battle .enemy { padding:5px; }
+  #screen-game.is-battle #log-toggle { margin:2px 0; padding:3px; min-height:28px; font-size:.82rem; }
+}
+@container play (height < 335px) {
+  #screen-game .scene-top, #screen-game .scene-intro .eyebrow { display:none; }
+  #screen-game .scene-intro { padding:6px 10px 26px; }
+  #screen-game .scene-intro h2 { margin:3px 0; font-size:1rem; }
+  #screen-game.is-battle #enemies .enemy .e-art { height:clamp(30px, 100cqh - 255px, 62px); }
+  #screen-game.is-battle .enemy .e-icons:empty { display:none; }
+  #screen-game.is-battle .enemy .e-lv { display:none; }
+}
+@media (max-width:600px) and (min-height:513px) and (max-height:710px) {
+  #screen-game.is-battle #commands { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #screen-game.is-battle #commands .cmd { padding:3px; min-height:44px; font-size:.875rem; }
+}
+@container play (height < 250px) {
+  #screen-game.is-battle .scene-bottom { display:none; }
+  #screen-game.is-battle #enemies.on { margin:3px; }
+}
+#screen-game.is-battle #scene-status {
+  min-width:0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  letter-spacing:normal;
+  font-size:.8rem;
+}
+#screen-game.is-battle #scene-round { flex:none; }
